@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>サブステータス発生確率計算機 ver.2.1.0</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>サブステータス発生確率計算機 ver.3.0.0</title>
   <style>
     /* =====================================================================
        ダークモード デザイントークン（外部CDN不使用・単一ファイル完結）
@@ -218,6 +218,45 @@
       flex-shrink: 0;
     }
 
+    /* ペット選択肢の色分け（赤・オレンジ・黄・紫・青系水色） */
+    .pet-option-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .pet-color-dot {
+      width: 0.52rem;
+      height: 0.52rem;
+      border-radius: 9999px;
+      flex-shrink: 0;
+      background-color: currentColor;
+      box-shadow: 0 0 6px currentColor;
+    }
+
+    .pet-color-red {
+      color: #ff6b6b;
+    }
+
+    .pet-color-orange {
+      color: #ff9f43;
+    }
+
+    .pet-color-yellow {
+      color: #ffd43b;
+    }
+
+    .pet-color-purple {
+      color: #c084fc;
+    }
+
+    .pet-color-bluecyan {
+      color: #38bdf8;
+    }
+
     /* =====================================================================
        ヘッダー・モード切替タブ
        ===================================================================== */
@@ -344,6 +383,125 @@
       border-color: var(--warning-text);
       background-color: rgba(255, 123, 114, 0.12);
       color: var(--warning-text);
+    }
+
+    /* 相手本体 / 相手ペット 切替バー */
+    .opp-target-switch-bar {
+      margin-top: 0.9rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      padding: 0.75rem 0.85rem;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 0.75rem;
+    }
+
+    @media (min-width: 640px) {
+      .opp-target-switch-bar {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .opp-target-label-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+
+    .opp-target-title {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .opp-target-desc {
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+    }
+
+    .opp-target-buttons {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.4rem;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 0.6rem;
+      padding: 0.25rem;
+      min-width: 220px;
+    }
+
+    .opp-target-btn {
+      min-height: 36px;
+      border: none;
+      border-radius: 0.45rem;
+      padding: 0.4rem 0.75rem;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      background-color: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .opp-target-btn:hover {
+      background-color: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .opp-target-btn.is-active {
+      background-color: var(--accent-blue);
+      color: #050c16;
+      box-shadow: 0 2px 12px rgba(56, 189, 248, 0.28);
+    }
+
+    .detail-toggle-btn {
+      min-height: 36px;
+      border: 1px solid var(--border-strong);
+      border-radius: 0.55rem;
+      padding: 0.4rem 0.8rem;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background-color: var(--bg-card);
+      color: var(--text-primary);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .detail-toggle-btn:hover {
+      border-color: var(--accent-cyan);
+      background-color: var(--bg-hover);
+      color: var(--accent-cyan);
+    }
+
+    .detail-toggle-btn.is-hidden-state {
+      border-color: var(--border-subtle);
+      color: var(--text-secondary);
+    }
+
+    /* 「全部をリセット」直下に配置する 詳細 表示/非表示 切替バー */
+    .detail-switch-bar {
+      margin-top: 0.7rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      padding: 0.7rem 0.85rem;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 0.75rem;
+    }
+
+    @media (min-width: 640px) {
+      .detail-switch-bar {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
     }
 
     /* =====================================================================
@@ -495,7 +653,7 @@
     .simple-decay-cards {
       margin-top: 0.55rem;
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: 0.6rem;
     }
 
@@ -734,6 +892,44 @@
       align-items: start;
     }
 
+    /* 相手ペット編成（4枠・選択肢＋Lv.1〜160数値入力） */
+    .pet-formation-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.95rem;
+    }
+
+    @media (min-width: 640px) {
+      .pet-formation-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 1100px) {
+      .pet-formation-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .pet-slot-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 0.85rem;
+      padding: 0.95rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      position: relative;
+      overflow: visible;
+    }
+
+    .pet-slot-controls {
+      display: grid;
+      grid-template-columns: 1fr 104px;
+      gap: 0.55rem;
+      align-items: start;
+    }
+
     .control-col {
       display: flex;
       flex-direction: column;
@@ -823,8 +1019,8 @@
     <header class="panel-card">
       <div class="header-top">
         <div>
-          <p class="header-kicker">Sub-Status Probability Calculator ver.2.1.0</p>
-          <h1 class="header-title">サブステータス発生確率計算機 ver.2.1.0</h1>
+          <p class="header-kicker">Sub-Status Probability Calculator ver.3.0.0</p>
+          <h1 class="header-title">サブステータス発生確率計算機 ver.3.0.0</h1>
         </div>
         <div class="floor-pill">
           発生確率下限: <code>0.00%</code>（100%超え上限なし）
@@ -832,7 +1028,7 @@
       </div>
 
       <p class="header-summary">
-        「簡易版」と「高度版」を切り替えられるサブステータス発生確率計算機 ver.2.1.0 です。ネイティブ &lt;select&gt; を一切使わない独自ドロップダウンと、6行×6列テーブル・自分/相手神器（Lv.1〜Lv.20）に対応しています。<br>
+        「簡易版」と「高度版」を切り替えられるサブステータス発生確率計算機 ver.3.0.0 です。ネイティブ &lt;select&gt; を一切使わない独自ドロップダウンと、6行×6列テーブル・自分/相手神器（Lv.1〜Lv.20）・相手ペット編成（Lv.1〜Lv.160）に対応しています。<br>
         <span class="header-warning">この確率計算機は信憑性がありません。そのためこの計算機で算出された確率を鵜吞みにはせず、参考程度にとどめてください。</span>
       </p>
 
@@ -867,6 +1063,36 @@
       >
         全部をリセット
       </button>
+
+      <div id="detail-switch-bar" class="detail-switch-bar" role="region" aria-label="詳細表示切替">
+        <div class="opp-target-label-group">
+          <span class="opp-target-title">計算詳細の表示切替（現在: <span id="detail-status-text" style="color: var(--accent-cyan);">表示</span>）</span>
+          <span class="opp-target-desc">「入力 + 神器 = ...」などの計算式行は残したまま、その下の内訳行（・...）の表示・非表示を切り替えます。</span>
+        </div>
+
+        <div class="opp-target-buttons" role="tablist" aria-label="詳細の表示・非表示切替">
+          <button
+            id="btn-detail-show"
+            type="button"
+            role="tab"
+            aria-selected="true"
+            class="opp-target-btn is-active"
+            onclick="setCalcDetailsVisible(true)"
+          >
+            表示
+          </button>
+          <button
+            id="btn-detail-hide"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            class="opp-target-btn"
+            onclick="setCalcDetailsVisible(false)"
+          >
+            非表示
+          </button>
+        </div>
+      </div>
     </header>
 
     <!-- ===================================================================== -->
@@ -927,7 +1153,7 @@
           </div>
 
           <div id="simple-decay-wrap" class="simple-decay-section hidden">
-            <p class="simple-decay-heading">連撃 1回目 / 2回目 / 3回目 減衰発生確率 ((2/3)^(n-1))</p>
+            <p class="simple-decay-heading">連撃 1回目 / 2回目 減衰発生確率 ((2/3)^(n-1))</p>
             <div class="simple-decay-cards">
               <div class="decay-card is-hit1">
                 <span class="decay-card-title">連撃 1回目 ((2/3)^0)</span>
@@ -937,10 +1163,6 @@
                 <span class="decay-card-title">連撃 2回目 ((2/3)^1)</span>
                 <span id="simple-out-hit2" class="decay-card-val">0.00%</span>
               </div>
-              <div class="decay-card">
-                <span class="decay-card-title">連撃 3回目 ((2/3)^2)</span>
-                <span id="simple-out-hit3" class="decay-card-val">0.00%</span>
-              </div>
             </div>
           </div>
         </div>
@@ -949,8 +1171,8 @@
       <div class="panel-card spec-card">
         <h3>簡易版の計算仕様</h3>
         <p>• 基準値 <code>X = (自分のサブステ - 相手の無視ステ) / 100</code></p>
-        <p>• サブステ <code>&lt;= 50%</code> の場合：<code>Prob = X × 100</code>、<code>&gt; 50%</code> の場合：<code>Prob = (1.055 - (1 / (3.6 × X))) × 100</code>（最低 <code>0.00%</code>、100%超え上限なし）</p>
-        <p>• 「連撃」チェック時：最大3回（1回目・2回目・3回目）まで <code>Prob × (2/3)^(n-1)</code> で算出</p>
+        <p>• <code>X * 100 &lt;= 50</code> の場合：<code>Prob = X * 100</code>、<code>X * 100 &gt; 50</code> の場合：<code>Prob = (1.055 - 1 / (3.6 * X)) * 100</code>（最低 <code>0.00%</code>、100%超え上限なし）</p>
+        <p>• 「連撃」チェック時：1回目・2回目まで <code>Prob * (2/3)^(n-1)</code> で算出</p>
       </div>
     </section>
 
@@ -971,7 +1193,7 @@
               <tr>
                 <th>ステータス</th>
                 <th>自分のサブステ (%)</th>
-                <th>相手の無視ステ (%)</th>
+                <th id="th-opp-ignore">相手の無視ステ (%)</th>
                 <th>合計サブステ (%)</th>
                 <th>合計無視ステ (%)</th>
                 <th>発生確率</th>
@@ -981,6 +1203,39 @@
               <!-- JSで6行を生成 -->
             </tbody>
           </table>
+        </div>
+
+        <!-- テーブル下部の 相手本体 / 相手ペット 切替コントロール -->
+        <div class="opp-target-switch-bar" role="region" aria-label="相手対象切替">
+          <div class="opp-target-label-group">
+            <span class="opp-target-title">相手ステータス対象切替（現在: <span id="opp-target-status-text" style="color: var(--accent-blue);">相手本体</span>）</span>
+            <span class="opp-target-desc">「相手本体」と「相手ペット」それぞれの無視ステ入力値を保持し、選択中の対象をテーブル・相手神器/ペット計算に反映します。</span>
+          </div>
+
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem;">
+            <div class="opp-target-buttons" role="tablist" aria-label="相手本体・相手ペット切替">
+              <button
+                id="btn-opp-body"
+                type="button"
+                role="tab"
+                aria-selected="true"
+                class="opp-target-btn is-active"
+                onclick="switchOpponentTarget('body')"
+              >
+                相手本体
+              </button>
+              <button
+                id="btn-opp-pet"
+                type="button"
+                role="tab"
+                aria-selected="false"
+                class="opp-target-btn"
+                onclick="switchOpponentTarget('pet')"
+              >
+                相手ペット
+              </button>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -996,7 +1251,7 @@
       </div>
 
       <!-- 相手の神器（3スロット） -->
-      <div class="panel-card">
+      <div id="opp-artifacts-panel" class="panel-card">
         <div class="panel-head">
           <h2 class="panel-title">相手の神器（3スロット）</h2>
           <span class="panel-caption">なし・闇の結晶・近衛兵の鎧・ペロキャン・茨の冠（Lv.1〜Lv.20）</span>
@@ -1006,18 +1261,33 @@
         </div>
       </div>
 
+      <!-- 相手ペット編成（4枠・相手ペット選択時に表示） -->
+      <div id="opp-pet-formation-panel" class="panel-card hidden">
+        <div class="panel-head">
+          <h2 class="panel-title">相手ペット編成</h2>
+          <span class="panel-caption">4枠選択・レベルは1〜160を直接入力（出陣B/A/S/SS/SSSランク段階上昇・出陣スキル・助戦効果1・2反映）</span>
+        </div>
+        <div id="opp-pet-formation-grid" class="pet-formation-grid">
+          <!-- JSで相手ペット4枠を生成 -->
+        </div>
+      </div>
+
       <div class="panel-card spec-card">
         <h3>高度版の計算ルール</h3>
-        <p>• <strong>基本確率式</strong>：<code>X = (自分のサブステ - 相手の無視ステ) / 100</code>。サブステ <code>&lt;= 50%</code> は <code>X × 100</code>、<code>&gt; 50%</code> は <code>(1.055 - (1 / (3.6 × X))) × 100</code>（最低 <code>0.00%</code>、100%超え上限なし）。連撃は最大3回まで <code>(2/3)^(n-1)</code> 減衰。</p>
-        <p>• <strong>闇の結晶</strong>：倍率 <code>105% + 5% × (Lv - 1)</code> を掛けた <code>剣のステータス × 倍率</code> を選択サブステ（相手は「〜無視」）に加算します。</p>
-        <p>• <strong>近衛兵の鎧</strong>：倍率 <code>65% + 5% × (Lv - 1)</code> を掛けた <code>盾のステータス × 倍率</code> を選択サブステ（相手は「〜無視」）に加算します。</p>
-        <p>• <strong>獣人の鱗</strong>：最も高いサブステに Lv.1〜13 は <code>12.0% + 0.5% × (Lv - 1)</code>、Lv.14〜20 は <code>18.0% + 1.0% × (Lv - 13)</code> を加算します。</p>
-        <p>• <strong>古の秘薬</strong>：反撃を連撃に転換し、さらに連撃に <code>+(10.0 + 1.0 × (Lv - 1))%</code> を加算します。</p>
-        <p>• <strong>冒険王のマント</strong>：回避と吸血にそれぞれ <code>+(6.0 + 1.0 × (Lv - 1))%</code>（Lv.1=+6.0%、Lv.20=+25.0%）を加算します。</p>
+        <p>• <strong>基本確率式</strong>：<code>X = (合計サブステ - 合計無視ステ) / 100</code>。<code>X &lt;= 0</code> は <code>0.00%</code>、<code>X * 100 &lt;= 50</code> は <code>X * 100</code>、<code>X * 100 &gt; 50</code> は <code>(1.055 - 1 / (3.6 * X)) * 100</code>（最低 <code>0.00%</code>、100%超え上限なし）。連撃は1回目・2回目まで <code>(2/3)^(n-1)</code> 減衰。</p>
+        <p>• <strong>闇の結晶</strong>：倍率 <code>105% + 5% * (Lv - 1)</code> を掛けた <code>剣のステータス * 倍率</code> を選択サブステ（相手は「〜無視」）に加算します。</p>
+        <p>• <strong>近衛兵の鎧</strong>：倍率 <code>65% + 5% * (Lv - 1)</code> を掛けた <code>盾のステータス * 倍率</code> を選択サブステ（相手は「〜無視」）に加算します。</p>
+        <p>• <strong>獣人の鱗</strong>：最も高い合計サブステに Lv.1〜13 は <code>12.0% + 0.5% * (Lv - 1)</code>、Lv.14〜20 は <code>18.0% + 1.0% * (Lv - 13)</code> を加算します。</p>
+        <p>• <strong>古の秘薬</strong>：反撃を連撃に転換し、さらに連撃に <code>+(10.0 + 1.0 * (Lv - 1))%</code> を加算します。</p>
+        <p>• <strong>冒険王のマント</strong>：回避と吸血にそれぞれ <code>+(6.0 + 1.0 * (Lv - 1))%</code>（Lv.1=+6.0%、Lv.20=+25.0%）を加算します。</p>
         <p>• <strong>風斬り</strong>：Lv.1で <code>10.0%</code>、1レベルごとに <code>+0.8%</code>（最大Lv.20で <code>25.2%</code>）を連撃と反撃の両方に加算します。</p>
-        <p>• <strong>梟の彫刻（自分）</strong>：スタック値（Lv.1〜18: <code>3.0% + 0.1% × (Lv - 1)</code>、Lv.19: <code>4.8%</code>、Lv.20: <code>5.0%</code>）をもとに、吸血行に0〜5スタックの発生確率を表示します。</p>
-        <p>• <strong>ペロキャン（相手）</strong>：会心無視・連撃無視・目眩無視にそれぞれ <code>+(6.0 + 0.5 × (Lv - 1))%</code> を加算します。</p>
-        <p>• <strong>茨の冠（相手）</strong>：全6無視ステに <code>+(15.0 + 1.0 × (Lv - 1))%</code>（Lv.1=+15%、Lv.20=+34%）を加算したうえで、6つの無視ステ合計を6で割った値（<code>6種合計 ÷ 6</code>）を各無視ステに均等配当します。</p>
+        <p>• <strong>梟の彫刻（自分）</strong>：スタック値（Lv.1〜18: <code>3.0% + 0.1% * (Lv - 1)</code>、Lv.19: <code>4.8%</code>、Lv.20: <code>5.0%</code>）をもとに、吸血行に0〜5スタックの発生確率を表示します。</p>
+        <p>• <strong>ペロキャン（相手）</strong>：会心無視・連撃無視・目眩無視にそれぞれ <code>+(6.0 + 0.5 * (Lv - 1))%</code> を加算します。</p>
+        <p>• <strong>茨の冠（相手）</strong>：全6無視ステに <code>+(15.0 + 1.0 * (Lv - 1))%</code>（Lv.1=+15%、Lv.20=+34%）を加算したうえで、6つの無視ステ合計を6で割った値（<code>6種合計 / 6</code>）を各無視ステに均等配当します。</p>
+        <p>• <strong>相手出陣ペット（Bランク青色・Aランク紫色・Sランク黄色・SSランクオレンジ・SSSランク赤色）</strong>：区切りレベル（<code>1, 15, 30, 45, 60, 75, 90, 105, 120, 135, 150</code>）到達時に各ペットの表の数値へ段階上昇し、全6種の無視ステに加算します。</p>
+        <p>• <strong>相手出陣ペットスキル（合計無視ステへ加算・非累積）</strong>：<strong>森の精霊</strong>は全6無視ステに Lv.20=10% / Lv.25=17% / Lv.40=24% / Lv.50=31% / Lv.65=38%、<strong>ヨヨ</strong>は吸血無視に Lv.15=12% / Lv.25=24% / Lv.35=36% / Lv.50=48% / Lv.65=60%、<strong>サルー</strong>は回避無視に Lv.15=15% / Lv.20=30% / Lv.30=45% / Lv.45=60% / Lv.55=75%、<strong>ルヤ</strong>は反撃無視・回避無視に Lv.20=15% / Lv.25=30% / Lv.40=45% / Lv.50=60% / Lv.65=75%、<strong>フランク</strong>は吸血無視に Lv.15=15% / Lv.20=30% / Lv.30=45% / Lv.45=60% / Lv.55=75%、<strong>プチバハムート</strong>は全6無視ステに Lv.20=10% / Lv.25=20% / Lv.40=30% / Lv.50=40% / Lv.65=50%、<strong>ドラレイス</strong>は回避無視に Lv.45=20% / Lv.55=40% / Lv.65=60% / Lv.75=80% / Lv.85=100%、<strong>バース</strong>は目眩無視に Lv.45=20% / Lv.55=40% / Lv.65=60% / Lv.75=80% / Lv.85=100%、<strong>サウロン</strong>は全6無視ステに Lv.75=10% / Lv.80=20% / Lv.85=30% / Lv.90=40% / Lv.95=50% を加算します。</p>
+        <p>• <strong>相手ペット助戦効果1（共通）</strong>：Lv.<code>10, 25, 40, 55, 70, 85, 100, 115, 130, 145, 160</code> 到達ごとに 赤 <code>+6%</code> / オレンジ <code>+5%</code> / 黄 <code>+4%</code> / 紫 <code>+3%</code> / 青 <code>+2%</code> を加算します。</p>
+        <p>• <strong>相手ペット助戦効果2（色・キャラ別）</strong>：赤（Lv.35〜160 8段階・各+5%）、オレンジ（Lv.30〜120 7段階・各+4%）、黄（Lv.25〜85 5段階・各+3%／キシス・ヨヨ・宝石の守護者・キラのみ）、紫（Lv.20で2%、Lv.35で3%、Lv.50で5%、Lv.65以上で最大6%／烈火のシーラ・単眼獣・バフェット・鎧の君主・ライリー・モガップ）、青（ヒューイ・ケリー・青炎の忍者・トレント・ルイスはLv.15/30/45で最大4%、チビ火竜はLv.15で1%・Lv.30で3%・Lv.45で4%の吸血無視加算）。</p>
       </div>
     </section>
   </div>
@@ -1025,7 +1295,7 @@
   <script>
     /**
      * =====================================================================
-     * ステータス定義と神器カタログ
+     * ステータス定義と神器・ペットカタログ
      * =====================================================================
      */
     const STATS_LIST = [
@@ -1056,14 +1326,374 @@
       { id: 'thorn_crown', name: '茨の冠' },
     ];
 
+    // 全ペット選択肢（赤・オレンジ・黄・紫・青系水色ペットを収録）
+    const OPP_PET_OPTIONS = [
+      { value: 'none', label: 'なし', colorClass: '' },
+      { value: 'sauron', label: 'サウロン', colorClass: 'pet-color-red' },
+      { value: 'barth', label: 'バース', colorClass: 'pet-color-red' },
+      { value: 'heimdall', label: 'ヘイムダル', colorClass: 'pet-color-red' },
+      { value: 'kadel', label: 'カデル', colorClass: 'pet-color-red' },
+      { value: 'kerut', label: 'ケルート', colorClass: 'pet-color-red' },
+      { value: 'freya', label: 'フレイア', colorClass: 'pet-color-red' },
+      { value: 'sakura_dragon', label: '桜竜', colorClass: 'pet-color-red' },
+      { value: 'petit_bahamut', label: 'プチバハムート', colorClass: 'pet-color-red' },
+      { value: 'drarace', label: 'ドラレイス', colorClass: 'pet-color-red' },
+      { value: 'howl', label: 'ホウル', colorClass: 'pet-color-orange' },
+      { value: 'rails', label: 'レイルズ', colorClass: 'pet-color-orange' },
+      { value: 'lati', label: 'ラティ', colorClass: 'pet-color-orange' },
+      { value: 'salu', label: 'サルー', colorClass: 'pet-color-orange' },
+      { value: 'earth_god', label: '大地の神', colorClass: 'pet-color-orange' },
+      { value: 'ruya', label: 'ルヤ', colorClass: 'pet-color-orange' },
+      { value: 'pal', label: 'パル', colorClass: 'pet-color-orange' },
+      { value: 'frank', label: 'フランク', colorClass: 'pet-color-orange' },
+      { value: 'james', label: 'ジェームス', colorClass: 'pet-color-orange' },
+      { value: 'peco_worm', label: 'ペコワーム', colorClass: 'pet-color-orange' },
+      { value: 'flame_giant_dragon', label: '炎の巨竜', colorClass: 'pet-color-yellow' },
+      { value: 'forest_spirit', label: '森の精霊', colorClass: 'pet-color-yellow' },
+      { value: 'kisis', label: 'キシス', colorClass: 'pet-color-yellow' },
+      { value: 'black_mimic', label: '黒ミミック', colorClass: 'pet-color-yellow' },
+      { value: 'yoyo', label: 'ヨヨ', colorClass: 'pet-color-yellow' },
+      { value: 'louis_pet', label: 'ルイ', colorClass: 'pet-color-yellow' },
+      { value: 'nether_mage', label: 'ネザーメイジ', colorClass: 'pet-color-yellow' },
+      { value: 'gem_guardian', label: '宝石の守護者', colorClass: 'pet-color-yellow' },
+      { value: 'kira', label: 'キラ', colorClass: 'pet-color-yellow' },
+      { value: 'magmadillo', label: 'マグマジロ', colorClass: 'pet-color-yellow' },
+      { value: 'blazing_sheila', label: '烈火のシーラ', colorClass: 'pet-color-purple' },
+      { value: 'one_eyed_beast', label: '単眼獣', colorClass: 'pet-color-purple' },
+      { value: 'buffet', label: 'バフェット', colorClass: 'pet-color-purple' },
+      { value: 'armor_monarch', label: '鎧の君主', colorClass: 'pet-color-purple' },
+      { value: 'riley', label: 'ライリー', colorClass: 'pet-color-purple' },
+      { value: 'mogap', label: 'モガップ', colorClass: 'pet-color-purple' },
+      { value: 'huey', label: 'ヒューイ', colorClass: 'pet-color-bluecyan' },
+      { value: 'kelly', label: 'ケリー', colorClass: 'pet-color-bluecyan' },
+      { value: 'blue_flame_ninja', label: '青炎の忍者', colorClass: 'pet-color-bluecyan' },
+      { value: 'treant', label: 'トレント', colorClass: 'pet-color-bluecyan' },
+      { value: 'ruis', label: 'ルイス', colorClass: 'pet-color-bluecyan' },
+      { value: 'chibi_fire_dragon', label: 'チビ火竜', colorClass: 'pet-color-bluecyan' },
+    ];
+
+    /**
+     * Bランク（青色）相手出陣ペットの区切りレベル（1〜150）ごとの上昇値テーブル
+     * 各区切りレベル到達時に該当値へ段階上昇（1レベルごとの連続上昇ではなく階段状）
+     */
+    const B_RANK_DEPLOYMENT_MILESTONES = [
+      { lv: 1, high: 9.68, base: 8.80 },
+      { lv: 15, high: 33.88, base: 30.80 },
+      { lv: 30, high: 58.08, base: 52.80 },
+      { lv: 45, high: 82.28, base: 74.80 },
+      { lv: 60, high: 106.48, base: 96.80 },
+      { lv: 75, high: 130.68, base: 118.80 },
+      { lv: 90, high: 154.88, base: 140.80 },
+      { lv: 105, high: 179.08, base: 162.80 },
+      { lv: 120, high: 203.28, base: 184.80 },
+      { lv: 135, high: 227.48, base: 206.80 },
+      { lv: 150, high: 251.68, base: 228.80 },
+    ];
+
+    /**
+     * Aランク（紫色）相手出陣ペットの区切りレベル（1〜150）ごとの上昇値テーブル
+     * モガップ / バフェット / 鎧の君主: high
+     * 烈火のシーラ / 単眼獣 / ライリー: base
+     */
+    const A_RANK_DEPLOYMENT_MILESTONES = [
+      { lv: 1, high: 10.12, base: 9.20 },
+      { lv: 15, high: 35.42, base: 32.20 },
+      { lv: 30, high: 60.72, base: 55.20 },
+      { lv: 45, high: 86.02, base: 78.20 },
+      { lv: 60, high: 111.32, base: 101.20 },
+      { lv: 75, high: 136.62, base: 124.20 },
+      { lv: 90, high: 161.92, base: 147.20 },
+      { lv: 105, high: 187.22, base: 170.20 },
+      { lv: 120, high: 212.52, base: 193.20 },
+      { lv: 135, high: 237.82, base: 216.20 },
+      { lv: 150, high: 263.12, base: 239.20 },
+    ];
+
+    /**
+     * Sランク（黄色系）相手出陣ペットの区切りレベル（1〜150）ごとの上昇値テーブル
+     * キシス: kisis
+     * ルイ / キラ / ネザーメイジ / ヨヨ: high
+     * 森の精霊 / マグマジロ / 宝石の守護者 / 炎の巨竜 / 黒ミミック: base
+     */
+    const S_RANK_DEPLOYMENT_MILESTONES = [
+      { lv: 1, kisis: 10.00, high: 10.56, base: 9.60 },
+      { lv: 15, kisis: 35.00, high: 36.96, base: 33.60 },
+      { lv: 30, kisis: 60.00, high: 63.36, base: 57.60 },
+      { lv: 45, kisis: 85.00, high: 89.76, base: 81.60 },
+      { lv: 60, kisis: 110.00, high: 116.16, base: 105.60 },
+      { lv: 75, kisis: 135.00, high: 142.56, base: 129.60 },
+      { lv: 90, kisis: 160.00, high: 168.96, base: 153.60 },
+      { lv: 105, kisis: 185.00, high: 195.36, base: 177.60 },
+      { lv: 120, kisis: 210.00, high: 221.76, base: 201.60 },
+      { lv: 135, kisis: 235.00, high: 248.16, base: 225.60 },
+      { lv: 150, kisis: 260.00, high: 274.56, base: 249.60 },
+    ];
+
+    /**
+     * SSランク（オレンジ色）相手出陣ペットの区切りレベル（1〜150）ごとの上昇値テーブル
+     * 大地の神 / サルー / ルヤ / ジェームス / ホウル: high
+     * ラティ / パル / レイルズ / フランク / ペコワーム: base
+     */
+    const SS_RANK_DEPLOYMENT_MILESTONES = [
+      { lv: 1, high: 11.00, base: 10.00 },
+      { lv: 15, high: 38.50, base: 35.00 },
+      { lv: 30, high: 66.00, base: 60.00 },
+      { lv: 45, high: 93.50, base: 85.00 },
+      { lv: 60, high: 121.00, base: 110.00 },
+      { lv: 75, high: 148.50, base: 135.00 },
+      { lv: 90, high: 176.00, base: 160.00 },
+      { lv: 105, high: 203.50, base: 185.00 },
+      { lv: 120, high: 231.00, base: 210.00 },
+      { lv: 135, high: 258.50, base: 235.00 },
+      { lv: 150, high: 286.00, base: 260.00 },
+    ];
+
+    /**
+     * SSSランク（赤色）相手出陣ペットの区切りレベル（1〜150）ごとの上昇値テーブル
+     * フレイア / カデル / プチバハムート / ドラレイス / バース / ヘイムダル / サウロン / 桜竜: high
+     * ケルート: base
+     */
+    const SSS_RANK_DEPLOYMENT_MILESTONES = [
+      { lv: 1, high: 11.00, base: 8.80 },
+      { lv: 15, high: 38.50, base: 30.80 },
+      { lv: 30, high: 66.00, base: 52.80 },
+      { lv: 45, high: 93.50, base: 74.80 },
+      { lv: 60, high: 121.00, base: 96.80 },
+      { lv: 75, high: 148.50, base: 118.80 },
+      { lv: 90, high: 176.00, base: 140.80 },
+      { lv: 105, high: 203.50, base: 162.80 },
+      { lv: 120, high: 231.00, base: 184.80 },
+      { lv: 135, high: 258.50, base: 206.80 },
+      { lv: 150, high: 286.00, base: 228.80 },
+    ];
+
+    /**
+     * 相手出陣ペットスキル（累積ではなく、到達した最高しきい値の値に切り替わる・合計無視ステへ加算）
+     * 森の精霊：全6無視ステ（Lv.20=10%, Lv.25=17%, Lv.40=24%, Lv.50=31%, Lv.65=38%）
+     * ヨヨ：吸血無視（Lv.15=12%, Lv.25=24%, Lv.35=36%, Lv.50=48%, Lv.65=60%）
+     * サルー：回避無視（Lv.15=15%, Lv.20=30%, Lv.30=45%, Lv.45=60%, Lv.55=75%）
+     * ルヤ：反撃無視・回避無視（Lv.20=15%, Lv.25=30%, Lv.40=45%, Lv.50=60%, Lv.65=75%）
+     * フランク：吸血無視（Lv.15=15%, Lv.20=30%, Lv.30=45%, Lv.45=60%, Lv.55=75%）
+     * プチバハムート：全6無視ステ（Lv.20=10%, Lv.25=20%, Lv.40=30%, Lv.50=40%, Lv.65=50%）
+     * ドラレイス：回避無視（Lv.45=20%, Lv.55=40%, Lv.65=60%, Lv.75=80%, Lv.85=100%）
+     * バース：目眩無視（Lv.45=20%, Lv.55=40%, Lv.65=60%, Lv.75=80%, Lv.85=100%）
+     * サウロン：全6無視ステ（Lv.75=10%, Lv.80=20%, Lv.85=30%, Lv.90=40%, Lv.95=50%）
+     */
+    const FOREST_SPIRIT_SKILL_TIERS = [
+      { lv: 20, pct: 10 },
+      { lv: 25, pct: 17 },
+      { lv: 40, pct: 24 },
+      { lv: 50, pct: 31 },
+      { lv: 65, pct: 38 },
+    ];
+
+    const YOYO_SKILL_TIERS = [
+      { lv: 15, pct: 12 },
+      { lv: 25, pct: 24 },
+      { lv: 35, pct: 36 },
+      { lv: 50, pct: 48 },
+      { lv: 65, pct: 60 },
+    ];
+
+    const SALU_SKILL_TIERS = [
+      { lv: 15, pct: 15 },
+      { lv: 20, pct: 30 },
+      { lv: 30, pct: 45 },
+      { lv: 45, pct: 60 },
+      { lv: 55, pct: 75 },
+    ];
+
+    const RUYA_SKILL_TIERS = [
+      { lv: 20, pct: 15 },
+      { lv: 25, pct: 30 },
+      { lv: 40, pct: 45 },
+      { lv: 50, pct: 60 },
+      { lv: 65, pct: 75 },
+    ];
+
+    const FRANK_SKILL_TIERS = [
+      { lv: 15, pct: 15 },
+      { lv: 20, pct: 30 },
+      { lv: 30, pct: 45 },
+      { lv: 45, pct: 60 },
+      { lv: 55, pct: 75 },
+    ];
+
+    const PETIT_BAHAMUT_SKILL_TIERS = [
+      { lv: 20, pct: 10 },
+      { lv: 25, pct: 20 },
+      { lv: 40, pct: 30 },
+      { lv: 50, pct: 40 },
+      { lv: 65, pct: 50 },
+    ];
+
+    const DRARACE_SKILL_TIERS = [
+      { lv: 45, pct: 20 },
+      { lv: 55, pct: 40 },
+      { lv: 65, pct: 60 },
+      { lv: 75, pct: 80 },
+      { lv: 85, pct: 100 },
+    ];
+
+    const BARTH_SKILL_TIERS = [
+      { lv: 45, pct: 20 },
+      { lv: 55, pct: 40 },
+      { lv: 65, pct: 60 },
+      { lv: 75, pct: 80 },
+      { lv: 85, pct: 100 },
+    ];
+
+    const SAURON_SKILL_TIERS = [
+      { lv: 75, pct: 10 },
+      { lv: 80, pct: 20 },
+      { lv: 85, pct: 30 },
+      { lv: 90, pct: 40 },
+      { lv: 95, pct: 50 },
+    ];
+
+    function getHighestReachedTier(tiers, lv) {
+      let current = null;
+      for (let i = 0; i < tiers.length; i += 1) {
+        if (lv >= tiers[i].lv) {
+          current = tiers[i];
+        }
+      }
+      return current ? { pct: current.pct, reachedLv: current.lv } : { pct: 0, reachedLv: null };
+    }
+
+    function getDeploymentBonusInfo(petId, lv) {
+      const clampedLv = clampPetLv(lv);
+
+      // Bランク（青色）出陣ペット
+      const bHigh = petId === 'treant' || petId === 'blue_flame_ninja';
+      const bBase =
+        petId === 'huey' ||
+        petId === 'chibi_fire_dragon' ||
+        petId === 'ruis' ||
+        petId === 'kelly';
+
+      if (bHigh || bBase) {
+        let milestone = B_RANK_DEPLOYMENT_MILESTONES[0];
+        for (let i = 0; i < B_RANK_DEPLOYMENT_MILESTONES.length; i += 1) {
+          if (clampedLv >= B_RANK_DEPLOYMENT_MILESTONES[i].lv) {
+            milestone = B_RANK_DEPLOYMENT_MILESTONES[i];
+          }
+        }
+        return {
+          pct: bHigh ? milestone.high : milestone.base,
+          reachedLv: milestone.lv,
+          rankLabel: 'Bランク',
+        };
+      }
+
+      // Aランク（紫色）出陣ペット
+      const aHigh = petId === 'mogap' || petId === 'buffet' || petId === 'armor_monarch';
+      const aBase =
+        petId === 'blazing_sheila' || petId === 'one_eyed_beast' || petId === 'riley';
+
+      if (aHigh || aBase) {
+        let milestone = A_RANK_DEPLOYMENT_MILESTONES[0];
+        for (let i = 0; i < A_RANK_DEPLOYMENT_MILESTONES.length; i += 1) {
+          if (clampedLv >= A_RANK_DEPLOYMENT_MILESTONES[i].lv) {
+            milestone = A_RANK_DEPLOYMENT_MILESTONES[i];
+          }
+        }
+        return {
+          pct: aHigh ? milestone.high : milestone.base,
+          reachedLv: milestone.lv,
+          rankLabel: 'Aランク',
+        };
+      }
+
+      // Sランク（黄色系）出陣ペット
+      const sKisis = petId === 'kisis';
+      const sHigh =
+        petId === 'louis_pet' ||
+        petId === 'kira' ||
+        petId === 'nether_mage' ||
+        petId === 'yoyo';
+      const sBase =
+        petId === 'forest_spirit' ||
+        petId === 'magmadillo' ||
+        petId === 'gem_guardian' ||
+        petId === 'flame_giant_dragon' ||
+        petId === 'black_mimic';
+
+      if (sKisis || sHigh || sBase) {
+        let milestone = S_RANK_DEPLOYMENT_MILESTONES[0];
+        for (let i = 0; i < S_RANK_DEPLOYMENT_MILESTONES.length; i += 1) {
+          if (clampedLv >= S_RANK_DEPLOYMENT_MILESTONES[i].lv) {
+            milestone = S_RANK_DEPLOYMENT_MILESTONES[i];
+          }
+        }
+        const pct = sKisis ? milestone.kisis : sHigh ? milestone.high : milestone.base;
+        return {
+          pct,
+          reachedLv: milestone.lv,
+          rankLabel: 'Sランク',
+        };
+      }
+
+      // SSランク（オレンジ色）出陣ペット
+      const ssHigh =
+        petId === 'earth_god' ||
+        petId === 'salu' ||
+        petId === 'ruya' ||
+        petId === 'james' ||
+        petId === 'howl';
+      const ssBase =
+        petId === 'lati' ||
+        petId === 'pal' ||
+        petId === 'rails' ||
+        petId === 'frank' ||
+        petId === 'peco_worm';
+
+      if (ssHigh || ssBase) {
+        let milestone = SS_RANK_DEPLOYMENT_MILESTONES[0];
+        for (let i = 0; i < SS_RANK_DEPLOYMENT_MILESTONES.length; i += 1) {
+          if (clampedLv >= SS_RANK_DEPLOYMENT_MILESTONES[i].lv) {
+            milestone = SS_RANK_DEPLOYMENT_MILESTONES[i];
+          }
+        }
+        return {
+          pct: ssHigh ? milestone.high : milestone.base,
+          reachedLv: milestone.lv,
+          rankLabel: 'SSランク',
+        };
+      }
+
+      // SSSランク（赤色）出陣ペット
+      const sssHigh =
+        petId === 'freya' ||
+        petId === 'kadel' ||
+        petId === 'petit_bahamut' ||
+        petId === 'drarace' ||
+        petId === 'barth' ||
+        petId === 'heimdall' ||
+        petId === 'sauron' ||
+        petId === 'sakura_dragon';
+      const sssBase = petId === 'kerut';
+
+      if (sssHigh || sssBase) {
+        let milestone = SSS_RANK_DEPLOYMENT_MILESTONES[0];
+        for (let i = 0; i < SSS_RANK_DEPLOYMENT_MILESTONES.length; i += 1) {
+          if (clampedLv >= SSS_RANK_DEPLOYMENT_MILESTONES[i].lv) {
+            milestone = SSS_RANK_DEPLOYMENT_MILESTONES[i];
+          }
+        }
+        return {
+          pct: sssHigh ? milestone.high : milestone.base,
+          reachedLv: milestone.lv,
+          rankLabel: 'SSSランク',
+        };
+      }
+
+      return { pct: 0, reachedLv: null, rankLabel: '' };
+    }
+
     const LEVEL_OPTIONS = Array.from({ length: 20 }, (_, i) => ({
       value: String(i + 1),
       label: `Lv.${i + 1}`,
-    }));
-
-    const STACK_OPTIONS = Array.from({ length: 6 }, (_, i) => ({
-      value: String(i),
-      label: `${i}スタック`,
     }));
 
     const SELF_TARGET_OPTIONS = STATS_LIST.map((s) => ({
@@ -1092,20 +1722,29 @@
       };
     }
 
+    function createInitialPetSlot() {
+      return {
+        petId: 'none',
+        level: 1,
+      };
+    }
+
     const appState = {
       mode: 'advanced',
+      oppTarget: 'body',
+      showCalcDetails: true,
       simple: {
         selfSub: 0,
         oppIgnore: 0,
         combo: false,
       },
       rows: {
-        vampire: { selfSub: 0, oppIgnore: 0 },
-        counter: { selfSub: 0, oppIgnore: 0 },
-        combo: { selfSub: 0, oppIgnore: 0 },
-        evade: { selfSub: 0, oppIgnore: 0 },
-        crit: { selfSub: 0, oppIgnore: 0 },
-        daze: { selfSub: 0, oppIgnore: 0 },
+        vampire: { selfSub: 0, oppIgnore: 0, oppBodyIgnore: 0, oppPetIgnore: 0 },
+        counter: { selfSub: 0, oppIgnore: 0, oppBodyIgnore: 0, oppPetIgnore: 0 },
+        combo: { selfSub: 0, oppIgnore: 0, oppBodyIgnore: 0, oppPetIgnore: 0 },
+        evade: { selfSub: 0, oppIgnore: 0, oppBodyIgnore: 0, oppPetIgnore: 0 },
+        crit: { selfSub: 0, oppIgnore: 0, oppBodyIgnore: 0, oppPetIgnore: 0 },
+        daze: { selfSub: 0, oppIgnore: 0, oppBodyIgnore: 0, oppPetIgnore: 0 },
       },
       selfSlots: [
         createInitialSlot('crit'),
@@ -1117,158 +1756,102 @@
         createInitialSlot('evade'),
         createInitialSlot('vampire'),
       ],
+      oppPetSlots: [
+        createInitialPetSlot(),
+        createInitialPetSlot(),
+        createInitialPetSlot(),
+        createInitialPetSlot(),
+      ],
     };
 
     const customSelectStore = new Map();
 
-    /**
-     * =====================================================================
-     * 数値・クランプ・確率計算式
-     * =====================================================================
-     */
-    function clampNonNegative(v) {
-      const n = parseFloat(v);
-      if (!Number.isFinite(n) || n < 0) return 0;
-      return n;
-    }
-
-    function clampLv(lv) {
-      const n = parseInt(lv, 10);
-      if (!Number.isFinite(n)) return 1;
-      return Math.max(1, Math.min(20, n));
-    }
-
-    function clampStack(stk) {
-      const n = parseInt(stk, 10);
-      if (!Number.isFinite(n)) return 0;
-      return Math.max(0, Math.min(5, n));
-    }
-
-    function clampZeroFloor(val) {
-      if (!Number.isFinite(val) || val <= 0) return 0;
-      return Math.max(0, val);
+    function clampNonNegative(val) {
+      const num = parseFloat(val);
+      if (!Number.isFinite(num) || num < 0) return 0;
+      return num;
     }
 
     /**
-     * 基本確率計算式:
-     * X = (自分のサブステ - 相手の無視ステ) / 100
-     * Sub <= 50: Prob = X * 100
-     * Sub > 50:  Prob = (1.055 - (1 / (3.6 * X))) * 100
-     * 最低 0.00%、100%超え上限なし
+     * 確率計算式:
+     * X = (selfSub - oppIgnore) / 100
+     * X <= 0 -> 0.00%
+     * X * 100 <= 50 -> X * 100
+     * X * 100 > 50 -> (1.055 - 1 / (3.6 * X)) * 100
      */
-    function calcProbabilityPct(selfSubPct, oppIgnorePct) {
-      const sub = Number.isFinite(selfSubPct) ? selfSubPct : 0;
-      const ign = Number.isFinite(oppIgnorePct) ? oppIgnorePct : 0;
-      const x = (sub - ign) / 100;
-
-      if (!Number.isFinite(x) || x <= 0) {
-        return 0;
-      }
-
+    function calcProbabilityPct(selfSub, oppIgnore) {
+      const self = clampNonNegative(selfSub);
+      const opp = clampNonNegative(oppIgnore);
+      const x = (self - opp) / 100;
+      if (x <= 0) return 0;
+      const effectivePct = x * 100;
       let rawProb = 0;
-      if (sub <= 50) {
-        rawProb = x * 100;
+      if (effectivePct <= 50) {
+        rawProb = effectivePct;
       } else {
-        const denom = 3.6 * x;
-        rawProb = denom > 0 ? (1.055 - (1 / denom)) * 100 : 0;
+        rawProb = (1.055 - 1 / (3.6 * x)) * 100;
       }
-
-      return clampZeroFloor(rawProb);
+      return Math.max(0, rawProb);
     }
 
-    /**
-     * 連撃減衰: n = 1, 2, 3（最大3回）、(2/3)^(n-1)
-     */
-    function calcComboHitProb(baseProbPct, hitNumber) {
-      const n = Math.max(1, Math.min(3, parseInt(hitNumber, 10) || 1));
-      const factor = Math.pow(2 / 3, n - 1);
-      return clampZeroFloor(baseProbPct * factor);
+    function calcComboHitProb(baseProb, hitNumber) {
+      return Math.max(0, baseProb * Math.pow(2 / 3, hitNumber - 1));
     }
 
     function formatPct(val) {
-      return `${clampZeroFloor(val).toFixed(2)}%`;
+      return `${Math.max(0, Number(val) || 0).toFixed(2)}%`;
     }
 
     function formatSigned(val) {
-      const n = Number.isFinite(val) ? val : 0;
-      const sign = n >= 0 ? '+' : '';
-      return `${sign}${n.toFixed(2)}%`;
+      const num = Number(val) || 0;
+      return `${num >= 0 ? '+' : ''}${num.toFixed(2)}%`;
     }
 
     function statLabelByKey(key) {
-      const item = STATS_LIST.find((s) => s.key === key);
-      return item ? item.label : key;
+      const found = STATS_LIST.find((s) => s.key === key);
+      return found ? found.label : key;
     }
 
     function ignoreLabelByKey(key) {
-      const item = STATS_LIST.find((s) => s.key === key);
-      return item ? item.ignoreLabel : key;
+      const found = STATS_LIST.find((s) => s.key === key);
+      return found ? found.ignoreLabel : key;
     }
 
-    function artifactNameById(list, id) {
-      const item = list.find((a) => a.id === id);
-      return item ? item.name : 'なし';
+    function switchMode(mode) {
+      appState.mode = mode === 'simple' ? 'simple' : 'advanced';
+      const isSimple = appState.mode === 'simple';
+
+      const btnSimple = document.getElementById('btn-mode-simple');
+      const btnAdvanced = document.getElementById('btn-mode-advanced');
+      const secSimple = document.getElementById('section-simple');
+      const secAdvanced = document.getElementById('section-advanced');
+      const detailSwitchBar = document.getElementById('detail-switch-bar');
+
+      if (btnSimple) {
+        btnSimple.classList.toggle('is-active', isSimple);
+        btnSimple.setAttribute('aria-selected', isSimple ? 'true' : 'false');
+      }
+      if (btnAdvanced) {
+        btnAdvanced.classList.toggle('is-active', !isSimple);
+        btnAdvanced.setAttribute('aria-selected', !isSimple ? 'true' : 'false');
+      }
+      if (secSimple) {
+        secSimple.classList.toggle('hidden', !isSimple);
+      }
+      if (secAdvanced) {
+        secAdvanced.classList.toggle('hidden', isSimple);
+      }
+      if (detailSwitchBar) {
+        detailSwitchBar.classList.toggle('hidden', isSimple);
+      }
     }
 
-    /**
-     * =====================================================================
-     * カスタムHTML/CSS/JSドロップダウン（ネイティブ <select> ゼロ・イベント委譲）
-     * =====================================================================
-     */
-    function closeAllCustomSelects(keepId = null) {
+    function closeAllCustomSelects() {
       document.querySelectorAll('.custom-select.is-open').forEach((el) => {
-        if (keepId && el.dataset.selectId === keepId) return;
         el.classList.remove('is-open');
         const menu = el.querySelector('.custom-select-menu');
-        const trigger = el.querySelector('.custom-select-trigger');
         if (menu) menu.classList.add('hidden');
-        if (trigger) trigger.setAttribute('aria-expanded', 'false');
       });
-    }
-
-    function buildCustomSelectHtml({ id, ariaLabel, options, value }) {
-      const valStr = String(value);
-      const current = options.find((o) => String(o.value) === valStr) || options[0];
-      const currentLabel = current ? current.label : '';
-
-      const optionsHtml = options
-        .map((opt) => {
-          const selected = String(opt.value) === valStr;
-          const attrVal = String(opt.value).replace(/"/g, '&quot;');
-          return `
-            <button
-              type="button"
-              role="option"
-              aria-selected="${selected ? 'true' : 'false'}"
-              class="custom-select-option ${selected ? 'is-selected' : ''}"
-              data-select-id="${id}"
-              data-value="${attrVal}"
-            >
-              <span>${opt.label}</span>
-              <span class="custom-select-check">${selected ? '✓' : ''}</span>
-            </button>
-          `;
-        })
-        .join('');
-
-      return `
-        <div id="${id}" class="custom-select" data-select-id="${id}">
-          <button
-            type="button"
-            class="custom-select-trigger"
-            aria-label="${ariaLabel}"
-            aria-expanded="false"
-            aria-haspopup="listbox"
-            data-select-id="${id}"
-          >
-            <span id="${id}-label" class="custom-select-text">${currentLabel}</span>
-            <span class="custom-select-caret" aria-hidden="true">▼</span>
-          </button>
-          <div id="${id}-menu" class="custom-select-menu hidden" role="listbox">
-            ${optionsHtml}
-          </div>
-        </div>
-      `;
     }
 
     function registerCustomSelect(id, options, initialValue, onChange) {
@@ -1279,241 +1862,290 @@
       });
     }
 
-    function syncCustomSelect(id, nextValue) {
-      const entry = customSelectStore.get(id);
-      if (!entry) return;
-      entry.value = String(nextValue);
-
-      const labelEl = document.getElementById(`${id}-label`);
-      const current = entry.options.find((o) => String(o.value) === entry.value) || entry.options[0];
-      if (labelEl && current) {
-        labelEl.textContent = current.label;
+    function formatPetOptionHtml(opt) {
+      if (!opt) return '';
+      if (!opt.colorClass) {
+        return `<span class="pet-option-label">${opt.label}</span>`;
       }
-
-      const menuEl = document.getElementById(`${id}-menu`);
-      if (menuEl) {
-        menuEl.querySelectorAll('.custom-select-option').forEach((btn) => {
-          const isMatch = String(btn.dataset.value) === entry.value;
-          btn.classList.toggle('is-selected', isMatch);
-          btn.setAttribute('aria-selected', isMatch ? 'true' : 'false');
-          const chk = btn.querySelector('.custom-select-check');
-          if (chk) chk.textContent = isMatch ? '✓' : '';
-        });
-      }
+      return `<span class="pet-option-label ${opt.colorClass}"><span class="pet-color-dot" aria-hidden="true"></span><span>${opt.label}</span></span>`;
     }
 
-    function toggleCustomSelect(id) {
-      const wrap = document.getElementById(id);
-      const menu = document.getElementById(`${id}-menu`);
-      const trigger = wrap ? wrap.querySelector('.custom-select-trigger') : null;
-      if (!wrap || !menu) return;
+    function buildCustomSelectHtml({ id, ariaLabel, options, value }) {
+      const strVal = String(value);
+      const selectedOpt = options.find((o) => String(o.value) === strVal) || options[0];
+      const selectedHtml = selectedOpt
+        ? selectedOpt.colorClass
+          ? formatPetOptionHtml(selectedOpt)
+          : selectedOpt.label
+        : '';
 
-      const willOpen = menu.classList.contains('hidden');
-      closeAllCustomSelects(id);
+      const optionsHtml = options
+        .map((opt) => {
+          const optVal = String(opt.value);
+          const isSel = optVal === strVal;
+          const labelContent = opt.colorClass ? formatPetOptionHtml(opt) : `<span>${opt.label}</span>`;
+          return `
+            <button
+              type="button"
+              class="custom-select-option ${isSel ? 'is-selected' : ''}"
+              data-value="${optVal}"
+              onclick="selectCustomOption('${id}', '${optVal}', event)"
+            >
+              ${labelContent}
+              <span class="custom-select-check">${isSel ? '✓' : ''}</span>
+            </button>
+          `;
+        })
+        .join('');
 
-      if (willOpen) {
+      return `
+        <div id="${id}" class="custom-select">
+          <button
+            type="button"
+            class="custom-select-trigger"
+            aria-label="${ariaLabel}"
+            onclick="toggleCustomSelect('${id}', event)"
+          >
+            <span class="custom-select-text">${selectedHtml}</span>
+            <span class="custom-select-caret">▼</span>
+          </button>
+          <div class="custom-select-menu hidden">
+            ${optionsHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleCustomSelect(id, event) {
+      if (event) event.stopPropagation();
+      const root = document.getElementById(id);
+      if (!root) return;
+      const menu = root.querySelector('.custom-select-menu');
+      const willOpen = !root.classList.contains('is-open');
+      closeAllCustomSelects();
+      if (willOpen && menu) {
+        root.classList.add('is-open');
         menu.classList.remove('hidden');
-        wrap.classList.add('is-open');
-        if (trigger) trigger.setAttribute('aria-expanded', 'true');
-        const active = menu.querySelector('.custom-select-option.is-selected');
-        if (active && typeof active.scrollIntoView === 'function') {
-          active.scrollIntoView({ block: 'nearest' });
-        }
-      } else {
-        menu.classList.add('hidden');
-        wrap.classList.remove('is-open');
-        if (trigger) trigger.setAttribute('aria-expanded', 'false');
       }
     }
 
-    function applyCustomSelectValue(id, val) {
+    function selectCustomOption(id, val, event) {
+      if (event) event.stopPropagation();
       const entry = customSelectStore.get(id);
       if (!entry) return;
-
       entry.value = String(val);
       syncCustomSelect(id, val);
-
-      const wrap = document.getElementById(id);
-      const menu = document.getElementById(`${id}-menu`);
-      const trigger = wrap ? wrap.querySelector('.custom-select-trigger') : null;
-      if (menu) menu.classList.add('hidden');
-      if (wrap) wrap.classList.remove('is-open');
-      if (trigger) {
-        trigger.setAttribute('aria-expanded', 'false');
-        trigger.focus();
-      }
-
+      closeAllCustomSelects();
       if (typeof entry.onChange === 'function') {
-        entry.onChange(String(val));
+        entry.onChange(val);
       }
     }
 
-    // イベント委譲でカスタムドロップダウンの開閉・選択・キーボード操作を処理
-    document.addEventListener('click', (event) => {
-      const optionBtn = event.target.closest('.custom-select-option');
-      if (optionBtn) {
-        event.stopPropagation();
-        const selectId = optionBtn.dataset.selectId;
-        const val = optionBtn.dataset.value;
-        applyCustomSelectValue(selectId, val);
-        return;
-      }
+    function syncCustomSelect(id, val) {
+      const entry = customSelectStore.get(id);
+      const root = document.getElementById(id);
+      if (!entry || !root) return;
 
-      const triggerBtn = event.target.closest('.custom-select-trigger');
-      if (triggerBtn) {
-        event.stopPropagation();
-        const selectId = triggerBtn.dataset.selectId;
-        toggleCustomSelect(selectId);
-        return;
-      }
+      const strVal = String(val);
+      entry.value = strVal;
 
-      if (!event.target.closest('.custom-select')) {
-        closeAllCustomSelects();
-      }
-    });
-
-    document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        closeAllCustomSelects();
-        return;
-      }
-
-      const triggerBtn = event.target.closest('.custom-select-trigger');
-      if (triggerBtn && (event.key === 'ArrowDown' || event.key === 'ArrowUp' || event.key === ' ')) {
-        const selectId = triggerBtn.dataset.selectId;
-        const menu = document.getElementById(`${selectId}-menu`);
-        if (menu && menu.classList.contains('hidden')) {
-          event.preventDefault();
-          toggleCustomSelect(selectId);
+      const selectedOpt = entry.options.find((o) => String(o.value) === strVal) || entry.options[0];
+      const textEl = root.querySelector('.custom-select-text');
+      if (textEl && selectedOpt) {
+        if (selectedOpt.colorClass) {
+          textEl.innerHTML = formatPetOptionHtml(selectedOpt);
+        } else {
+          textEl.textContent = selectedOpt.label;
         }
       }
+
+      root.querySelectorAll('.custom-select-option').forEach((btn) => {
+        const isSel = btn.getAttribute('data-value') === strVal;
+        btn.classList.toggle('is-selected', isSel);
+        const checkEl = btn.querySelector('.custom-select-check');
+        if (checkEl) checkEl.textContent = isSel ? '✓' : '';
+      });
+    }
+
+    document.addEventListener('click', () => {
+      closeAllCustomSelects();
     });
 
     /**
-     * =====================================================================
-     * モード切替（簡易版 / 高度版）
-     * =====================================================================
+     * 相手本体 / 相手ペット の切替処理
      */
-    function switchMode(mode) {
-      closeAllCustomSelects();
-      appState.mode = mode === 'simple' ? 'simple' : 'advanced';
-
-      const isSimple = appState.mode === 'simple';
-      const btnSimple = document.getElementById('btn-mode-simple');
-      const btnAdvanced = document.getElementById('btn-mode-advanced');
-      const secSimple = document.getElementById('section-simple');
-      const secAdvanced = document.getElementById('section-advanced');
-
-      btnSimple.classList.toggle('is-active', isSimple);
-      btnAdvanced.classList.toggle('is-active', !isSimple);
-      btnSimple.setAttribute('aria-selected', isSimple ? 'true' : 'false');
-      btnAdvanced.setAttribute('aria-selected', !isSimple ? 'true' : 'false');
-
-      secSimple.classList.toggle('hidden', !isSimple);
-      secAdvanced.classList.toggle('hidden', isSimple);
-
-      if (isSimple) {
-        renderSimpleMode();
-      } else {
-        renderAdvancedMode();
+    function getActiveOppIgnoreVal(statKey) {
+      const row = appState.rows[statKey];
+      if (!row) return 0;
+      if (appState.oppTarget === 'pet') {
+        return clampNonNegative(row.oppPetIgnore);
       }
+      return clampNonNegative(row.oppBodyIgnore);
+    }
+
+    function setActiveOppIgnoreVal(statKey, val) {
+      const row = appState.rows[statKey];
+      if (!row) return;
+      const clamped = clampNonNegative(val);
+      if (appState.oppTarget === 'pet') {
+        row.oppPetIgnore = clamped;
+      } else {
+        row.oppBodyIgnore = clamped;
+      }
+      row.oppIgnore = clamped;
+    }
+
+    function syncOppTargetInputs() {
+      STATS_LIST.forEach((s) => {
+        const inputEl = document.getElementById(`row-opp-${s.key}`);
+        const activeVal = getActiveOppIgnoreVal(s.key);
+        appState.rows[s.key].oppIgnore = activeVal;
+        if (inputEl) {
+          inputEl.value = String(activeVal);
+        }
+      });
+    }
+
+    function switchOpponentTarget(target) {
+      appState.oppTarget = target === 'pet' ? 'pet' : 'body';
+      const isPet = appState.oppTarget === 'pet';
+
+      const btnBody = document.getElementById('btn-opp-body');
+      const btnPet = document.getElementById('btn-opp-pet');
+      const statusText = document.getElementById('opp-target-status-text');
+
+      if (btnBody) {
+        btnBody.classList.toggle('is-active', !isPet);
+        btnBody.setAttribute('aria-selected', !isPet ? 'true' : 'false');
+      }
+      if (btnPet) {
+        btnPet.classList.toggle('is-active', isPet);
+        btnPet.setAttribute('aria-selected', isPet ? 'true' : 'false');
+      }
+      if (statusText) {
+        statusText.textContent = isPet ? '相手ペット' : '相手本体';
+      }
+
+      syncOppTargetInputs();
+      renderAdvancedMode();
+    }
+
+    function toggleCalcDetails() {
+      setCalcDetailsVisible(!appState.showCalcDetails);
+    }
+
+    function setCalcDetailsVisible(visible) {
+      appState.showCalcDetails = Boolean(visible);
+      const btnShow = document.getElementById('btn-detail-show');
+      const btnHide = document.getElementById('btn-detail-hide');
+      const statusText = document.getElementById('detail-status-text');
+
+      if (btnShow) {
+        btnShow.classList.toggle('is-active', appState.showCalcDetails);
+        btnShow.setAttribute('aria-selected', appState.showCalcDetails ? 'true' : 'false');
+      }
+      if (btnHide) {
+        btnHide.classList.toggle('is-active', !appState.showCalcDetails);
+        btnHide.setAttribute('aria-selected', !appState.showCalcDetails ? 'true' : 'false');
+      }
+      if (statusText) {
+        statusText.textContent = appState.showCalcDetails ? '表示' : '非表示';
+      }
+      renderAdvancedMode();
     }
 
     /**
-     * すべての入力値・神器スロットを初期状態にリセット
+     * すべての入力値・神器スロット・ペット編成を初期状態にリセット
      */
     function resetAllState() {
       try {
         closeAllCustomSelects();
 
+        appState.oppTarget = 'body';
+        appState.showCalcDetails = true;
         appState.simple.selfSub = 0;
         appState.simple.oppIgnore = 0;
         appState.simple.combo = false;
 
+        setCalcDetailsVisible(true);
+
         STATS_LIST.forEach((s) => {
-          appState.rows[s.key].selfSub = 0;
-          appState.rows[s.key].oppIgnore = 0;
+          appState.rows[s.key] = {
+            selfSub: 0,
+            oppIgnore: 0,
+            oppBodyIgnore: 0,
+            oppPetIgnore: 0,
+          };
         });
 
         const defaultSelfTargets = ['crit', 'evade', 'vampire'];
         appState.selfSlots.forEach((slot, idx) => {
-          slot.artifactId = 'none';
-          slot.level = 1;
-          slot.targetStat = defaultSelfTargets[idx] || 'crit';
-          slot.swordStat = 0;
-          slot.shieldStat = 0;
-          slot.owlStack = 0;
+          Object.assign(slot, createInitialSlot(defaultSelfTargets[idx] || 'crit'));
         });
 
         const defaultOppTargets = ['crit', 'evade', 'vampire'];
         appState.oppSlots.forEach((slot, idx) => {
-          slot.artifactId = 'none';
-          slot.level = 1;
-          slot.targetStat = defaultOppTargets[idx] || 'crit';
-          slot.swordStat = 0;
-          slot.shieldStat = 0;
-          slot.owlStack = 0;
+          Object.assign(slot, createInitialSlot(defaultOppTargets[idx] || 'crit'));
         });
 
-        const simpleSelfInput = document.getElementById('simple-input-self');
-        const simpleOppInput = document.getElementById('simple-input-opp');
-        const simpleComboCheck = document.getElementById('simple-checkbox-combo');
-        if (simpleSelfInput) simpleSelfInput.value = '0';
-        if (simpleOppInput) simpleOppInput.value = '0';
-        if (simpleComboCheck) simpleComboCheck.checked = false;
-
-        STATS_LIST.forEach((s) => {
-          const selfRowInput = document.getElementById(`row-self-${s.key}`);
-          const oppRowInput = document.getElementById(`row-opp-${s.key}`);
-          if (selfRowInput) selfRowInput.value = '0';
-          if (oppRowInput) oppRowInput.value = '0';
+        appState.oppPetSlots.forEach((petSlot) => {
+          Object.assign(petSlot, createInitialPetSlot());
         });
 
-        ['self', 'opp'].forEach((side) => {
-          const slots = side === 'self' ? appState.selfSlots : appState.oppSlots;
-          slots.forEach((slot, idx) => {
-            syncCustomSelect(`${side}-select-art-${idx}`, slot.artifactId);
-            syncCustomSelect(`${side}-select-lv-${idx}`, slot.level);
-            syncCustomSelect(`${side}-select-target-${idx}`, slot.targetStat);
+        const simpleSelfEl = document.getElementById('simple-input-self');
+        const simpleOppEl = document.getElementById('simple-input-opp');
+        const simpleComboEl = document.getElementById('simple-checkbox-combo');
+        if (simpleSelfEl) simpleSelfEl.value = '0';
+        if (simpleOppEl) simpleOppEl.value = '0';
+        if (simpleComboEl) simpleComboEl.checked = false;
 
-            const swordInput = document.getElementById(`${side}-sword-input-${idx}`);
-            const shieldInput = document.getElementById(`${side}-shield-input-${idx}`);
-            if (swordInput) swordInput.value = '0';
-            if (shieldInput) shieldInput.value = '0';
+        const btnBody = document.getElementById('btn-opp-body');
+        const btnPet = document.getElementById('btn-opp-pet');
+        const statusText = document.getElementById('opp-target-status-text');
+        if (btnBody) {
+          btnBody.classList.add('is-active');
+          btnBody.setAttribute('aria-selected', 'true');
+        }
+        if (btnPet) {
+          btnPet.classList.remove('is-active');
+          btnPet.setAttribute('aria-selected', 'false');
+        }
+        if (statusText) {
+          statusText.textContent = '相手本体';
+        }
 
-            refreshSlotCard(side, idx);
-          });
-        });
-
+        initAdvancedShell();
         renderSimpleMode();
         renderAdvancedMode();
+        switchMode(appState.mode);
       } catch (err) {
         console.error('リセット処理エラー:', err);
       }
     }
 
-    /**
-     * =====================================================================
-     * 簡易版ロジック＆描画
-     * =====================================================================
-     */
+    function clampLv(val) {
+      const num = parseInt(val, 10);
+      if (!Number.isFinite(num) || num < 1) return 1;
+      if (num > 20) return 20;
+      return num;
+    }
+
+    function clampPetLv(val) {
+      const num = parseInt(val, 10);
+      if (!Number.isFinite(num) || num < 1) return 1;
+      if (num > 160) return 160;
+      return num;
+    }
+
     function updateSimpleCalc() {
-      const selfInput = document.getElementById('simple-input-self');
-      const oppInput = document.getElementById('simple-input-opp');
-
-      const clampedSelf = clampNonNegative(selfInput.value);
-      const clampedOpp = clampNonNegative(oppInput.value);
-
-      if (String(selfInput.value) !== '' && parseFloat(selfInput.value) < 0) {
-        selfInput.value = '0';
+      const selfEl = document.getElementById('simple-input-self');
+      const oppEl = document.getElementById('simple-input-opp');
+      if (selfEl) {
+        appState.simple.selfSub = clampNonNegative(selfEl.value);
       }
-      if (String(oppInput.value) !== '' && parseFloat(oppInput.value) < 0) {
-        oppInput.value = '0';
+      if (oppEl) {
+        appState.simple.oppIgnore = clampNonNegative(oppEl.value);
       }
-
-      appState.simple.selfSub = clampedSelf;
-      appState.simple.oppIgnore = clampedOpp;
       renderSimpleMode();
     }
 
@@ -1523,373 +2155,788 @@
     }
 
     function renderSimpleMode() {
-      const baseProb = calcProbabilityPct(appState.simple.selfSub, appState.simple.oppIgnore);
-      document.getElementById('simple-out-prob').textContent = formatPct(baseProb);
+      const selfSub = clampNonNegative(appState.simple.selfSub);
+      const oppIgnore = clampNonNegative(appState.simple.oppIgnore);
+      const baseProb = calcProbabilityPct(selfSub, oppIgnore);
+
+      const probEl = document.getElementById('simple-out-prob');
+      if (probEl) {
+        probEl.textContent = formatPct(baseProb);
+      }
 
       const decayWrap = document.getElementById('simple-decay-wrap');
-      decayWrap.classList.toggle('hidden', !appState.simple.combo);
-
-      if (appState.simple.combo) {
-        const hit1 = calcComboHitProb(baseProb, 1);
-        const hit2 = calcComboHitProb(baseProb, 2);
-        const hit3 = calcComboHitProb(baseProb, 3);
-        document.getElementById('simple-out-hit1').textContent = formatPct(hit1);
-        document.getElementById('simple-out-hit2').textContent = formatPct(hit2);
-        document.getElementById('simple-out-hit3').textContent = formatPct(hit3);
+      if (decayWrap) {
+        decayWrap.classList.toggle('hidden', !appState.simple.combo);
       }
+
+      const hit1El = document.getElementById('simple-out-hit1');
+      const hit2El = document.getElementById('simple-out-hit2');
+      if (hit1El) hit1El.textContent = formatPct(calcComboHitProb(baseProb, 1));
+      if (hit2El) hit2El.textContent = formatPct(calcComboHitProb(baseProb, 2));
     }
 
-    /**
-     * =====================================================================
-     * 神器計算（Lv.1〜Lv.20）
-     * =====================================================================
-     */
-    function getCrystalRatePct(lv) {
-      return 105 + 5 * (clampLv(lv) - 1);
-    }
-
-    function getArmorRatePct(lv) {
-      return 65 + 5 * (clampLv(lv) - 1);
-    }
-
-    function getBeastmanScaleBonusPct(lv) {
-      const clamped = clampLv(lv);
-      if (clamped <= 13) {
-        return 12.0 + 0.5 * (clamped - 1);
-      }
-      return 18.0 + 1.0 * (clamped - 13);
-    }
-
-    function getAncientElixirComboBonusPct(lv) {
-      return 10.0 + 1.0 * (clampLv(lv) - 1);
-    }
-
-    function getAdventurerCapeBonusPct(lv) {
-      return 6.0 + 1.0 * (clampLv(lv) - 1);
-    }
-
-    function getWindSlashPct(lv) {
-      const clamped = clampLv(lv);
-      return Math.min(25.2, 10.0 + 0.8 * (clamped - 1));
-    }
-
-    function getOwlPerStackPct(lv) {
-      const clamped = clampLv(lv);
-      if (clamped <= 18) {
-        return 3.0 + 0.1 * (clamped - 1);
-      }
-      if (clamped === 19) {
-        return 4.8;
-      }
-      return 5.0;
-    }
-
-    function findHighestSubstatKey(statValues) {
-      let bestKey = STATS_LIST[0].key;
-      let bestVal = -Infinity;
-      STATS_LIST.forEach((s) => {
-        const val = clampNonNegative(statValues[s.key]);
-        if (val > bestVal) {
-          bestVal = val;
-          bestKey = s.key;
-        }
-      });
-      return bestKey;
-    }
-
-    function computeSelfArtifact(slot, currentSelfMap = null) {
+    function computeSelfArtifact(slot, currentSelfMap) {
       const lv = clampLv(slot.level);
-      const target = slot.targetStat || 'crit';
-      const swordVal = clampNonNegative(slot.swordStat);
-      const shieldVal = clampNonNegative(slot.shieldStat);
-      const owlStack = clampStack(slot.owlStack);
-      const totalSelfMap = {};
+      const id = slot.artifactId || 'none';
+      const statAdd = {};
       STATS_LIST.forEach((s) => {
-        const baseVal = currentSelfMap
-          ? clampNonNegative(currentSelfMap[s.key])
-          : clampNonNegative(appState.rows[s.key].selfSub);
-        totalSelfMap[s.key] = baseVal;
+        statAdd[s.key] = 0;
       });
-      if (currentSelfMap) {
-        appState.selfSlots.forEach((otherSlot) => {
-          if (!otherSlot || otherSlot === slot || otherSlot.artifactId === 'beastman_scale') return;
-          if (otherSlot.artifactId === 'dark_crystal') {
-            const r = getCrystalRatePct(otherSlot.level);
-            const tKey = otherSlot.targetStat || 'crit';
-            totalSelfMap[tKey] = clampNonNegative(totalSelfMap[tKey] + clampNonNegative(otherSlot.swordStat) * (r / 100));
-          } else if (otherSlot.artifactId === 'guardsman_armor') {
-            const r = getArmorRatePct(otherSlot.level);
-            const tKey = otherSlot.targetStat || 'crit';
-            totalSelfMap[tKey] = clampNonNegative(totalSelfMap[tKey] + clampNonNegative(otherSlot.shieldStat) * (r / 100));
-          } else if (otherSlot.artifactId === 'adventurer_cape') {
-            const cBonus = getAdventurerCapeBonusPct(otherSlot.level);
-            totalSelfMap.evade = clampNonNegative(totalSelfMap.evade + cBonus);
-            totalSelfMap.vampire = clampNonNegative(totalSelfMap.vampire + cBonus);
-          } else if (otherSlot.artifactId === 'wind_slash') {
-            const wBonus = getWindSlashPct(otherSlot.level);
-            totalSelfMap.combo = clampNonNegative(totalSelfMap.combo + wBonus);
-            totalSelfMap.counter = clampNonNegative(totalSelfMap.counter + wBonus);
-          } else if (otherSlot.artifactId === 'ancient_elixir') {
-            const eBonus = getAncientElixirComboBonusPct(otherSlot.level);
-            totalSelfMap.combo = clampNonNegative(totalSelfMap.combo + eBonus);
+
+      if (id === 'none') {
+        return {
+          statAdd,
+          badgeText: '効果なし',
+          summaryText: '神器が選択されていません。',
+          convertCounterToCombo: false,
+          hasOwl: false,
+          owlPerStack: 0,
+        };
+      }
+
+      if (id === 'dark_crystal') {
+        const multPct = 105 + 5 * (lv - 1);
+        const mult = multPct / 100;
+        const sword = clampNonNegative(slot.swordStat);
+        const addVal = sword * mult;
+        const target = slot.targetStat || 'crit';
+        statAdd[target] = addVal;
+        return {
+          statAdd,
+          badgeText: `${statLabelByKey(target)} ${formatSigned(addVal)}`,
+          summaryText: `Lv.${lv}（倍率 ${multPct}%）：剣 ${sword.toFixed(2)}% × ${mult.toFixed(2)} = ${addVal.toFixed(2)}% を${statLabelByKey(target)}に加算`,
+          convertCounterToCombo: false,
+          hasOwl: false,
+          owlPerStack: 0,
+        };
+      }
+
+      if (id === 'guardsman_armor') {
+        const multPct = 65 + 5 * (lv - 1);
+        const mult = multPct / 100;
+        const shield = clampNonNegative(slot.shieldStat);
+        const addVal = shield * mult;
+        const target = slot.targetStat || 'evade';
+        statAdd[target] = addVal;
+        return {
+          statAdd,
+          badgeText: `${statLabelByKey(target)} ${formatSigned(addVal)}`,
+          summaryText: `Lv.${lv}（倍率 ${multPct}%）：盾 ${shield.toFixed(2)}% × ${mult.toFixed(2)} = ${addVal.toFixed(2)}% を${statLabelByKey(target)}に加算`,
+          convertCounterToCombo: false,
+          hasOwl: false,
+          owlPerStack: 0,
+        };
+      }
+
+      if (id === 'beastman_scale') {
+        const addVal = lv <= 13 ? 12.0 + 0.5 * (lv - 1) : 18.0 + 1.0 * (lv - 13);
+        let bestKey = STATS_LIST[0].key;
+        let bestVal = -1;
+        STATS_LIST.forEach((s) => {
+          const v = clampNonNegative(currentSelfMap[s.key]);
+          if (v > bestVal) {
+            bestVal = v;
+            bestKey = s.key;
           }
         });
+        statAdd[bestKey] = addVal;
+        return {
+          statAdd,
+          badgeText: `${statLabelByKey(bestKey)} ${formatSigned(addVal)}`,
+          summaryText: `Lv.${lv}：最も高い合計サブステ（${statLabelByKey(bestKey)}）に +${addVal.toFixed(2)}% 加算`,
+          convertCounterToCombo: false,
+          hasOwl: false,
+          owlPerStack: 0,
+        };
       }
 
-      switch (slot.artifactId) {
-        case 'dark_crystal': {
-          const ratePct = getCrystalRatePct(lv);
-          const addVal = swordVal * (ratePct / 100);
-          return {
-            badgeText: `${statLabelByKey(target)} ${formatSigned(addVal)} (${ratePct}%)`,
-            summaryText: `闇の結晶 Lv.${lv}（倍率 ${ratePct}%）：剣のステータス ${swordVal.toFixed(2)}% × ${(ratePct / 100).toFixed(2)} = ${formatSigned(addVal)} を「${statLabelByKey(target)}」に加算`,
-            statAdd: { [target]: addVal },
-            hasOwl: false,
-            owlPerStack: 0,
-            convertsCounterToCombo: false,
-          };
-        }
-        case 'guardsman_armor': {
-          const ratePct = getArmorRatePct(lv);
-          const addVal = shieldVal * (ratePct / 100);
-          return {
-            badgeText: `${statLabelByKey(target)} ${formatSigned(addVal)} (${ratePct}%)`,
-            summaryText: `近衛兵の鎧 Lv.${lv}（倍率 ${ratePct}%）：盾のステータス ${shieldVal.toFixed(2)}% × ${(ratePct / 100).toFixed(2)} = ${formatSigned(addVal)} を「${statLabelByKey(target)}」に加算`,
-            statAdd: { [target]: addVal },
-            hasOwl: false,
-            owlPerStack: 0,
-            convertsCounterToCombo: false,
-          };
-        }
-        case 'beastman_scale': {
-          const bonusPct = getBeastmanScaleBonusPct(lv);
-          const highestKey = findHighestSubstatKey(totalSelfMap);
-          const highestLabel = statLabelByKey(highestKey);
-          return {
-            badgeText: `最高ステ(${highestLabel}) +${bonusPct.toFixed(2)}%`,
-            summaryText: `獣人の鱗 Lv.${lv}：現在の合計サブステ最高値「${highestLabel} (${totalSelfMap[highestKey].toFixed(2)}%)」に +${bonusPct.toFixed(2)}% を加算（Lv.1〜13: 12%+0.5%/Lv、Lv.14〜20: 18%+1.0%/Lv）`,
-            statAdd: { [highestKey]: bonusPct },
-            hasOwl: false,
-            owlPerStack: 0,
-            convertsCounterToCombo: false,
-          };
-        }
-        case 'ancient_elixir': {
-          const comboBonus = getAncientElixirComboBonusPct(lv);
-          return {
-            badgeText: `反撃→連撃転換 + 連撃 ${formatSigned(comboBonus)}`,
-            summaryText: `古の秘薬 Lv.${lv}：反撃を連撃に転換し、連撃に +${comboBonus.toFixed(2)}% を加算（Lv.1=+10.0%、1Lvごとに+1.0%、Lv.20=+29.0%）`,
-            statAdd: { combo: comboBonus },
-            hasOwl: false,
-            owlPerStack: 0,
-            convertsCounterToCombo: true,
-          };
-        }
-        case 'adventurer_cape': {
-          const capeBonus = getAdventurerCapeBonusPct(lv);
-          return {
-            badgeText: `回避・吸血 ${formatSigned(capeBonus)}`,
-            summaryText: `冒険王のマント Lv.${lv}：回避と吸血にそれぞれ +${capeBonus.toFixed(2)}% を加算（Lv.1=+6.0%、1Lvごとに+1.0%、Lv.20=+25.0%）`,
-            statAdd: {
-              evade: capeBonus,
-              vampire: capeBonus,
-            },
-            hasOwl: false,
-            owlPerStack: 0,
-            convertsCounterToCombo: false,
-          };
-        }
-        case 'wind_slash': {
-          const slashVal = getWindSlashPct(lv);
-          return {
-            badgeText: `連撃・反撃 +${slashVal.toFixed(1)}% (Lv.${lv})`,
-            summaryText: `風斬り Lv.${lv}：Lv.1で10.0%、1Lvごとに+0.8%（最大Lv.20で25.2%）→ 連撃と反撃にそれぞれ +${slashVal.toFixed(2)}% を加算`,
-            statAdd: {
-              combo: slashVal,
-              counter: slashVal,
-            },
-            hasOwl: false,
-            owlPerStack: 0,
-            convertsCounterToCombo: false,
-          };
-        }
-        case 'owl_carving': {
-          const perStack = getOwlPerStackPct(lv);
-          return {
-            badgeText: `吸血行 0〜5スタック (${perStack.toFixed(1)}%/個)`,
-            summaryText: `梟の彫刻 Lv.${lv}（1スタック ${perStack.toFixed(1)}%）：吸血行に0〜5スタックの発生確率を表示`,
-            statAdd: {},
-            hasOwl: true,
-            owlPerStack: perStack,
-            convertsCounterToCombo: false,
-          };
-        }
-        case 'none':
-        default:
-          return {
-            badgeText: '効果なし',
-            summaryText: '神器が選択されていません。',
-            statAdd: {},
-            hasOwl: false,
-            owlPerStack: 0,
-            convertsCounterToCombo: false,
-          };
+      if (id === 'ancient_elixir') {
+        const addVal = 10.0 + 1.0 * (lv - 1);
+        statAdd.combo = addVal;
+        return {
+          statAdd,
+          badgeText: `反撃→連撃転換 / 連撃 ${formatSigned(addVal)}`,
+          summaryText: `Lv.${lv}：反撃を連撃に転換し、連撃に +${addVal.toFixed(2)}% 加算`,
+          convertCounterToCombo: true,
+          hasOwl: false,
+          owlPerStack: 0,
+        };
       }
+
+      if (id === 'adventurer_cape') {
+        const addVal = 6.0 + 1.0 * (lv - 1);
+        statAdd.evade = addVal;
+        statAdd.vampire = addVal;
+        return {
+          statAdd,
+          badgeText: `回避・吸血 ${formatSigned(addVal)}`,
+          summaryText: `Lv.${lv}：回避と吸血にそれぞれ +${addVal.toFixed(2)}% 加算`,
+          convertCounterToCombo: false,
+          hasOwl: false,
+          owlPerStack: 0,
+        };
+      }
+
+      if (id === 'wind_slash') {
+        const addVal = 10.0 + 0.8 * (lv - 1);
+        statAdd.combo = addVal;
+        statAdd.counter = addVal;
+        return {
+          statAdd,
+          badgeText: `連撃・反撃 ${formatSigned(addVal)}`,
+          summaryText: `Lv.${lv}：連撃と反撃の両方に +${addVal.toFixed(2)}% 加算`,
+          convertCounterToCombo: false,
+          hasOwl: false,
+          owlPerStack: 0,
+        };
+      }
+
+      if (id === 'owl_carving') {
+        let perStack = 3.0 + 0.1 * (lv - 1);
+        if (lv === 19) perStack = 4.8;
+        if (lv >= 20) perStack = 5.0;
+        return {
+          statAdd,
+          badgeText: `吸血行 0〜5スタック (+${perStack.toFixed(2)}%/個)`,
+          summaryText: `Lv.${lv}：スタック値 ${perStack.toFixed(2)}% として吸血行に0〜5スタック確率を表示`,
+          convertCounterToCombo: false,
+          hasOwl: true,
+          owlPerStack: perStack,
+        };
+      }
+
+      return {
+        statAdd,
+        badgeText: '効果なし',
+        summaryText: '',
+        convertCounterToCombo: false,
+        hasOwl: false,
+        owlPerStack: 0,
+      };
     }
 
     function computeOpponentArtifact(slot) {
       const lv = clampLv(slot.level);
-      const target = slot.targetStat || 'crit';
-      const swordVal = clampNonNegative(slot.swordStat);
-      const shieldVal = clampNonNegative(slot.shieldStat);
+      const id = slot.artifactId || 'none';
+      const ignoreAdd = {};
+      STATS_LIST.forEach((s) => {
+        ignoreAdd[s.key] = 0;
+      });
 
-      switch (slot.artifactId) {
-        case 'dark_crystal': {
-          const ratePct = getCrystalRatePct(lv);
-          const addVal = swordVal * (ratePct / 100);
-          return {
-            badgeText: `${ignoreLabelByKey(target)} ${formatSigned(addVal)} (${ratePct}%)`,
-            summaryText: `闇の結晶 Lv.${lv}（倍率 ${ratePct}%）：剣のステータス ${swordVal.toFixed(2)}% × ${(ratePct / 100).toFixed(2)} = ${formatSigned(addVal)} を「${ignoreLabelByKey(target)}」に加算`,
-            ignoreAdd: { [target]: addVal },
-            hasThornCrown: false,
-          };
-        }
-        case 'guardsman_armor': {
-          const ratePct = getArmorRatePct(lv);
-          const addVal = shieldVal * (ratePct / 100);
-          return {
-            badgeText: `${ignoreLabelByKey(target)} ${formatSigned(addVal)} (${ratePct}%)`,
-            summaryText: `近衛兵の鎧 Lv.${lv}（倍率 ${ratePct}%）：盾のステータス ${shieldVal.toFixed(2)}% × ${(ratePct / 100).toFixed(2)} = ${formatSigned(addVal)} を「${ignoreLabelByKey(target)}」に加算`,
-            ignoreAdd: { [target]: addVal },
-            hasThornCrown: false,
-          };
-        }
-        case 'perocan': {
-          const bonus = 6.0 + 0.5 * (lv - 1);
-          return {
-            badgeText: `会心・連撃・目眩無視 +${bonus.toFixed(2)}%`,
-            summaryText: `ペロキャン Lv.${lv}：会心無視・連撃無視・目眩無視にそれぞれ +${bonus.toFixed(2)}% を加算`,
-            ignoreAdd: {
-              crit: bonus,
-              combo: bonus,
-              daze: bonus,
-            },
-            hasThornCrown: false,
-          };
-        }
-        case 'thorn_crown': {
-          const bonus = 15.0 + 1.0 * (lv - 1);
-          return {
-            badgeText: `全6無視 +${bonus.toFixed(2)}% → 合計÷6均等配当`,
-            summaryText: `茨の冠 Lv.${lv}：全6無視ステに +${bonus.toFixed(2)}% ずつ加算後、6種合計÷6で各無視ステに均等配当`,
-            ignoreAdd: {
-              vampire: bonus,
-              counter: bonus,
-              combo: bonus,
-              evade: bonus,
-              crit: bonus,
-              daze: bonus,
-            },
-            hasThornCrown: true,
-          };
-        }
-        case 'none':
-        default:
-          return {
-            badgeText: '効果なし',
-            summaryText: '相手の神器が選択されていません。',
-            ignoreAdd: {},
-            hasThornCrown: false,
-          };
+      if (id === 'none') {
+        return {
+          ignoreAdd,
+          badgeText: '効果なし',
+          summaryText: '相手の神器が選択されていません。',
+          hasThornCrown: false,
+        };
       }
+
+      if (id === 'dark_crystal') {
+        const multPct = 105 + 5 * (lv - 1);
+        const mult = multPct / 100;
+        const sword = clampNonNegative(slot.swordStat);
+        const addVal = sword * mult;
+        const target = slot.targetStat || 'crit';
+        ignoreAdd[target] = addVal;
+        return {
+          ignoreAdd,
+          badgeText: `${ignoreLabelByKey(target)} ${formatSigned(addVal)}`,
+          summaryText: `Lv.${lv}（倍率 ${multPct}%）：剣 ${sword.toFixed(2)}% × ${mult.toFixed(2)} = ${addVal.toFixed(2)}% を${ignoreLabelByKey(target)}に加算`,
+          hasThornCrown: false,
+        };
+      }
+
+      if (id === 'guardsman_armor') {
+        const multPct = 65 + 5 * (lv - 1);
+        const mult = multPct / 100;
+        const shield = clampNonNegative(slot.shieldStat);
+        const addVal = shield * mult;
+        const target = slot.targetStat || 'evade';
+        ignoreAdd[target] = addVal;
+        return {
+          ignoreAdd,
+          badgeText: `${ignoreLabelByKey(target)} ${formatSigned(addVal)}`,
+          summaryText: `Lv.${lv}（倍率 ${multPct}%）：盾 ${shield.toFixed(2)}% × ${mult.toFixed(2)} = ${addVal.toFixed(2)}% を${ignoreLabelByKey(target)}に加算`,
+          hasThornCrown: false,
+        };
+      }
+
+      if (id === 'perocan') {
+        const addVal = 6.0 + 0.5 * (lv - 1);
+        ignoreAdd.crit = addVal;
+        ignoreAdd.combo = addVal;
+        ignoreAdd.daze = addVal;
+        return {
+          ignoreAdd,
+          badgeText: `会心・連撃・目眩無視 ${formatSigned(addVal)}`,
+          summaryText: `Lv.${lv}：会心無視・連撃無視・目眩無視にそれぞれ +${addVal.toFixed(2)}% 加算`,
+          hasThornCrown: false,
+        };
+      }
+
+      if (id === 'thorn_crown') {
+        const addVal = 15.0 + 1.0 * (lv - 1);
+        STATS_LIST.forEach((s) => {
+          ignoreAdd[s.key] = addVal;
+        });
+        return {
+          ignoreAdd,
+          badgeText: `全6無視 ${formatSigned(addVal)} → 均等配当`,
+          summaryText: `Lv.${lv}：全6無視ステに +${addVal.toFixed(2)}% 加算後、6種合計 ÷ 6 を各無視ステに均等配当`,
+          hasThornCrown: true,
+        };
+      }
+
+      return {
+        ignoreAdd,
+        badgeText: '効果なし',
+        summaryText: '',
+        hasThornCrown: false,
+      };
     }
 
     /**
-     * 6行全体の合計サブステ・合計無視ステ・内訳を計算
+     * =====================================================================
+     * 相手ペット助戦効果1（共通しきい値）＆助戦効果2（色・キャラ別）定義
+     * =====================================================================
      */
+    const PET_LEVEL_THRESHOLDS = [10, 25, 40, 55, 70, 85, 100, 115, 130, 145, 160];
+    const RED_PET_ASSIST_THRESHOLDS = [35, 55, 75, 95, 115, 135, 155, 160];
+    const ORANGE_PET_ASSIST_THRESHOLDS = [30, 45, 60, 75, 90, 105, 120];
+    const YELLOW_PET_ASSIST_THRESHOLDS = [25, 40, 55, 70, 85];
+    const PURPLE_PET_ASSIST_TIERS = [
+      { lv: 20, pct: 2 },
+      { lv: 35, pct: 3 },
+      { lv: 50, pct: 5 },
+      { lv: 65, pct: 6 },
+    ];
+    const BLUE_PET_ASSIST_THRESHOLDS = [15, 30, 45];
+
+    function getRedPetIgnoreTargetKey(petId) {
+      switch (petId) {
+        case 'sauron':
+        case 'sakura_dragon':
+        case 'petit_bahamut':
+          return 'vampire';
+        case 'barth':
+        case 'heimdall':
+        case 'drarace':
+          return 'counter';
+        case 'kadel':
+          return 'daze';
+        case 'kerut':
+          return 'evade';
+        case 'freya':
+          return 'crit';
+        default:
+          return null;
+      }
+    }
+
+    function getOrangePetIgnoreTargetKey(petId) {
+      switch (petId) {
+        case 'howl':
+          return 'counter';
+        case 'rails':
+        case 'salu':
+          return 'evade';
+        case 'lati':
+        case 'earth_god':
+        case 'peco_worm':
+          return 'vampire';
+        case 'ruya':
+        case 'james':
+          return 'crit';
+        case 'pal':
+          return 'combo';
+        case 'frank':
+          return 'daze';
+        default:
+          return null;
+      }
+    }
+
+    function getYellowPetIgnoreTargetKey(petId) {
+      switch (petId) {
+        case 'kisis':
+          return 'evade';
+        case 'yoyo':
+          return 'vampire';
+        case 'gem_guardian':
+          return 'daze';
+        case 'kira':
+          return 'crit';
+        default:
+          return null;
+      }
+    }
+
+    function getPurplePetIgnoreTargetKey(petId) {
+      switch (petId) {
+        case 'blazing_sheila':
+          return 'combo';
+        case 'one_eyed_beast':
+          return 'vampire';
+        case 'buffet':
+        case 'mogap':
+          return 'daze';
+        case 'armor_monarch':
+          return 'counter';
+        case 'riley':
+          return 'evade';
+        default:
+          return null;
+      }
+    }
+
+    function getBluePetIgnoreTargetKey(petId) {
+      switch (petId) {
+        case 'huey':
+          return 'counter';
+        case 'kelly':
+          return 'combo';
+        case 'blue_flame_ninja':
+          return 'evade';
+        case 'treant':
+          return 'daze';
+        case 'ruis':
+          return 'crit';
+        case 'chibi_fire_dragon':
+          return 'vampire';
+        default:
+          return null;
+      }
+    }
+
+    function getPurplePetAssistBonusInfo(lv) {
+      let currentTier = null;
+      for (let i = 0; i < PURPLE_PET_ASSIST_TIERS.length; i += 1) {
+        if (lv >= PURPLE_PET_ASSIST_TIERS[i].lv) {
+          currentTier = PURPLE_PET_ASSIST_TIERS[i];
+        }
+      }
+      return {
+        pct: currentTier ? currentTier.pct : 0,
+        tierLv: currentTier ? currentTier.lv : null,
+      };
+    }
+
+    /**
+     * 青色ペット助戦効果2のボーナス値・説明を返す
+     * チビ火竜：Lv.15で1%、Lv.30で3%、Lv.45以上で4%（吸血無視）
+     * その他青ペット：Lv.15/30/45の3段階到達で4%
+     */
+    function getBluePetAssistBonusInfo(petId, lv) {
+      if (petId === 'chibi_fire_dragon') {
+        if (lv >= 45) return { pct: 4, labelText: 'Lv.45到達' };
+        if (lv >= 30) return { pct: 3, labelText: 'Lv.30到達' };
+        if (lv >= 15) return { pct: 1, labelText: 'Lv.15到達' };
+        return { pct: 0, labelText: '未到達' };
+      }
+      const reachedCount = BLUE_PET_ASSIST_THRESHOLDS.filter((th) => lv >= th).length;
+      return {
+        pct: reachedCount >= 3 ? 4 : 0,
+        labelText: reachedCount >= 3 ? 'Lv.45到達' : '未到達',
+      };
+    }
+
+    function getPetColorStepPct(colorClass) {
+      if (colorClass === 'pet-color-red') return 6;
+      if (colorClass === 'pet-color-orange') return 5;
+      if (colorClass === 'pet-color-yellow') return 4;
+      if (colorClass === 'pet-color-purple') return 3;
+      if (colorClass === 'pet-color-bluecyan') return 2;
+      return 0;
+    }
+
+    /**
+     * 相手出陣ペットによる全6種無視ステへの段階上昇ボーナスおよび出陣スキルを算出
+     * 合計無視ステ（相手出陣ペット側）に反映される
+     */
+    function computeActiveOppDeploymentBonus() {
+      const deploySlot = appState.oppPetSlots && appState.oppPetSlots[0];
+      const allStatSkillBonus = {};
+      const allStatSkillDetails = {};
+      STATS_LIST.forEach((s) => {
+        allStatSkillBonus[s.key] = 0;
+        allStatSkillDetails[s.key] = [];
+      });
+
+      if (!deploySlot || deploySlot.petId === 'none') {
+        return {
+          bonusPct: 0,
+          detail: null,
+          skillBonusMap: allStatSkillBonus,
+          skillDetailsMap: allStatSkillDetails,
+          skillSummaryParts: [],
+        };
+      }
+      const foundOpt = OPP_PET_OPTIONS.find((o) => o.value === deploySlot.petId);
+      const petLabel = foundOpt ? foundOpt.label : deploySlot.petId;
+      const lv = clampPetLv(deploySlot.level);
+      const rankInfo = getDeploymentBonusInfo(deploySlot.petId, lv);
+
+      const skillSummaryParts = [];
+
+      // 森の精霊：相手出陣選択時、全6無視ステに非累積段階上昇
+      if (deploySlot.petId === 'forest_spirit') {
+        const tier = getHighestReachedTier(FOREST_SPIRIT_SKILL_TIERS, lv);
+        if (tier.pct > 0) {
+          STATS_LIST.forEach((s) => {
+            allStatSkillBonus[s.key] += tier.pct;
+            allStatSkillDetails[s.key].push(
+              `相手出陣効果（${petLabel} Lv.${lv} / Lv.${tier.reachedLv}到達・全無視）: ${formatSigned(tier.pct)}`
+            );
+          });
+          skillSummaryParts.push(`全無視 +${tier.pct.toFixed(0)}%`);
+        }
+      }
+
+      // ヨヨ：相手出陣選択時、吸血無視に非累積段階上昇
+      if (deploySlot.petId === 'yoyo') {
+        const tier = getHighestReachedTier(YOYO_SKILL_TIERS, lv);
+        if (tier.pct > 0) {
+          allStatSkillBonus.vampire += tier.pct;
+          allStatSkillDetails.vampire.push(
+            `相手出陣効果（${petLabel} Lv.${lv} / Lv.${tier.reachedLv}到達・吸血無視）: ${formatSigned(tier.pct)}`
+          );
+          skillSummaryParts.push(`吸血無視 +${tier.pct.toFixed(0)}%`);
+        }
+      }
+
+      // サルー：相手出陣選択時、回避無視に非累積段階上昇
+      if (deploySlot.petId === 'salu') {
+        const tier = getHighestReachedTier(SALU_SKILL_TIERS, lv);
+        if (tier.pct > 0) {
+          allStatSkillBonus.evade += tier.pct;
+          allStatSkillDetails.evade.push(
+            `相手出陣効果（${petLabel} Lv.${lv} / Lv.${tier.reachedLv}到達・回避無視）: ${formatSigned(tier.pct)}`
+          );
+          skillSummaryParts.push(`回避無視 +${tier.pct.toFixed(0)}%`);
+        }
+      }
+
+      // ルヤ：相手出陣選択時、反撃無視・回避無視に非累積段階上昇
+      if (deploySlot.petId === 'ruya') {
+        const tier = getHighestReachedTier(RUYA_SKILL_TIERS, lv);
+        if (tier.pct > 0) {
+          allStatSkillBonus.counter += tier.pct;
+          allStatSkillBonus.evade += tier.pct;
+          allStatSkillDetails.counter.push(
+            `相手出陣効果（${petLabel} Lv.${lv} / Lv.${tier.reachedLv}到達・反撃無視）: ${formatSigned(tier.pct)}`
+          );
+          allStatSkillDetails.evade.push(
+            `相手出陣効果（${petLabel} Lv.${lv} / Lv.${tier.reachedLv}到達・回避無視）: ${formatSigned(tier.pct)}`
+          );
+          skillSummaryParts.push(`反撃・回避無視 +${tier.pct.toFixed(0)}%`);
+        }
+      }
+
+      // フランク：相手出陣選択時、吸血無視に非累積段階上昇
+      if (deploySlot.petId === 'frank') {
+        const tier = getHighestReachedTier(FRANK_SKILL_TIERS, lv);
+        if (tier.pct > 0) {
+          allStatSkillBonus.vampire += tier.pct;
+          allStatSkillDetails.vampire.push(
+            `相手出陣効果（${petLabel} Lv.${lv} / Lv.${tier.reachedLv}到達・吸血無視）: ${formatSigned(tier.pct)}`
+          );
+          skillSummaryParts.push(`吸血無視 +${tier.pct.toFixed(0)}%`);
+        }
+      }
+
+      // プチバハムート：相手出陣選択時、全6無視ステに非累積段階上昇
+      if (deploySlot.petId === 'petit_bahamut') {
+        const tier = getHighestReachedTier(PETIT_BAHAMUT_SKILL_TIERS, lv);
+        if (tier.pct > 0) {
+          STATS_LIST.forEach((s) => {
+            allStatSkillBonus[s.key] += tier.pct;
+            allStatSkillDetails[s.key].push(
+              `相手出陣効果（${petLabel} Lv.${lv} / Lv.${tier.reachedLv}到達・全無視）: ${formatSigned(tier.pct)}`
+            );
+          });
+          skillSummaryParts.push(`全無視 +${tier.pct.toFixed(0)}%`);
+        }
+      }
+
+      // ドラレイス：相手出陣選択時、回避無視に非累積段階上昇
+      if (deploySlot.petId === 'drarace') {
+        const tier = getHighestReachedTier(DRARACE_SKILL_TIERS, lv);
+        if (tier.pct > 0) {
+          allStatSkillBonus.evade += tier.pct;
+          allStatSkillDetails.evade.push(
+            `相手出陣効果（${petLabel} Lv.${lv} / Lv.${tier.reachedLv}到達・回避無視）: ${formatSigned(tier.pct)}`
+          );
+          skillSummaryParts.push(`回避無視 +${tier.pct.toFixed(0)}%`);
+        }
+      }
+
+      // バース：相手出陣選択時、目眩無視に非累積段階上昇
+      if (deploySlot.petId === 'barth') {
+        const tier = getHighestReachedTier(BARTH_SKILL_TIERS, lv);
+        if (tier.pct > 0) {
+          allStatSkillBonus.daze += tier.pct;
+          allStatSkillDetails.daze.push(
+            `相手出陣効果（${petLabel} Lv.${lv} / Lv.${tier.reachedLv}到達・目眩無視）: ${formatSigned(tier.pct)}`
+          );
+          skillSummaryParts.push(`目眩無視 +${tier.pct.toFixed(0)}%`);
+        }
+      }
+
+      // サウロン：相手出陣選択時、全6無視ステに非累積段階上昇
+      if (deploySlot.petId === 'sauron') {
+        const tier = getHighestReachedTier(SAURON_SKILL_TIERS, lv);
+        if (tier.pct > 0) {
+          STATS_LIST.forEach((s) => {
+            allStatSkillBonus[s.key] += tier.pct;
+            allStatSkillDetails[s.key].push(
+              `相手出陣効果（${petLabel} Lv.${lv} / Lv.${tier.reachedLv}到達・全無視）: ${formatSigned(tier.pct)}`
+            );
+          });
+          skillSummaryParts.push(`全無視 +${tier.pct.toFixed(0)}%`);
+        }
+      }
+
+      const detail =
+        rankInfo.pct > 0
+          ? `相手出陣ペット（${petLabel} / ${rankInfo.rankLabel} Lv.${lv} / 区切りLv.${rankInfo.reachedLv}到達）: ${formatSigned(rankInfo.pct)}`
+          : null;
+
+      return {
+        bonusPct: rankInfo.pct,
+        detail,
+        skillBonusMap: allStatSkillBonus,
+        skillDetailsMap: allStatSkillDetails,
+        skillSummaryParts,
+      };
+    }
+
+    function computeActiveOppPetIgnoreBonus() {
+      const assistSlots = appState.oppPetSlots ? appState.oppPetSlots.slice(1, 4) : [];
+      let totalBonusPct = 0;
+      const details = [];
+      const statBonusMap = {};
+      const statDetailsMap = {};
+      STATS_LIST.forEach((s) => {
+        statBonusMap[s.key] = 0;
+        statDetailsMap[s.key] = [];
+      });
+
+      assistSlots.forEach((assistSlot, i) => {
+        const slotIdx = i + 1;
+        if (!assistSlot || assistSlot.petId === 'none') return;
+        const foundOpt = OPP_PET_OPTIONS.find((o) => o.value === assistSlot.petId);
+        const colorClass = foundOpt ? foundOpt.colorClass : '';
+        const petLabel = foundOpt ? foundOpt.label : assistSlot.petId;
+        const lv = clampPetLv(assistSlot.level);
+
+        const stepPct = getPetColorStepPct(colorClass);
+        const reachedCount = PET_LEVEL_THRESHOLDS.filter((th) => lv >= th).length;
+        const bonusPct = reachedCount * stepPct;
+        if (bonusPct > 0) {
+          totalBonusPct += bonusPct;
+          details.push(`相手助戦${slotIdx}（${petLabel} Lv.${lv} / ${reachedCount}段階×${stepPct}%）: ${formatSigned(bonusPct)}`);
+        }
+
+        if (colorClass === 'pet-color-red') {
+          const targetStatKey = getRedPetIgnoreTargetKey(assistSlot.petId);
+          if (targetStatKey) {
+            const redReachedCount = RED_PET_ASSIST_THRESHOLDS.filter((th) => lv >= th).length;
+            const redBonusPct = redReachedCount * 5;
+            if (redBonusPct > 0) {
+              statBonusMap[targetStatKey] += redBonusPct;
+              statDetailsMap[targetStatKey].push(
+                `相手助戦${slotIdx}（${petLabel} Lv.${lv} / ${redReachedCount}段階×5% → ${ignoreLabelByKey(targetStatKey)}）: ${formatSigned(redBonusPct)}`
+              );
+            }
+          }
+        } else if (colorClass === 'pet-color-orange') {
+          const targetStatKey = getOrangePetIgnoreTargetKey(assistSlot.petId);
+          if (targetStatKey) {
+            const orangeReachedCount = ORANGE_PET_ASSIST_THRESHOLDS.filter((th) => lv >= th).length;
+            const orangeBonusPct = orangeReachedCount * 4;
+            if (orangeBonusPct > 0) {
+              statBonusMap[targetStatKey] += orangeBonusPct;
+              statDetailsMap[targetStatKey].push(
+                `相手助戦${slotIdx}（${petLabel} Lv.${lv} / ${orangeReachedCount}段階×4% → ${ignoreLabelByKey(targetStatKey)}）: ${formatSigned(orangeBonusPct)}`
+              );
+            }
+          }
+        } else if (colorClass === 'pet-color-yellow') {
+          const targetStatKey = getYellowPetIgnoreTargetKey(assistSlot.petId);
+          if (targetStatKey) {
+            const yellowReachedCount = YELLOW_PET_ASSIST_THRESHOLDS.filter((th) => lv >= th).length;
+            const yellowBonusPct = yellowReachedCount * 3;
+            if (yellowBonusPct > 0) {
+              statBonusMap[targetStatKey] += yellowBonusPct;
+              statDetailsMap[targetStatKey].push(
+                `相手助戦${slotIdx}（${petLabel} Lv.${lv} / ${yellowReachedCount}段階×3% → ${ignoreLabelByKey(targetStatKey)}）: ${formatSigned(yellowBonusPct)}`
+              );
+            }
+          }
+        } else if (colorClass === 'pet-color-purple') {
+          const targetStatKey = getPurplePetIgnoreTargetKey(assistSlot.petId);
+          if (targetStatKey) {
+            const purpleTier = getPurplePetAssistBonusInfo(lv);
+            if (purpleTier.pct > 0) {
+              statBonusMap[targetStatKey] += purpleTier.pct;
+              statDetailsMap[targetStatKey].push(
+                `相手助戦${slotIdx}（${petLabel} Lv.${lv} / Lv.${purpleTier.tierLv}段階 → ${ignoreLabelByKey(targetStatKey)}）: ${formatSigned(purpleTier.pct)}`
+              );
+            }
+          }
+        } else if (colorClass === 'pet-color-bluecyan') {
+          const targetStatKey = getBluePetIgnoreTargetKey(assistSlot.petId);
+          if (targetStatKey) {
+            const blueInfo = getBluePetAssistBonusInfo(assistSlot.petId, lv);
+            if (blueInfo.pct > 0) {
+              statBonusMap[targetStatKey] += blueInfo.pct;
+              statDetailsMap[targetStatKey].push(
+                `相手助戦${slotIdx}（${petLabel} Lv.${lv} / ${blueInfo.labelText} → ${ignoreLabelByKey(targetStatKey)}）: ${formatSigned(blueInfo.pct)}`
+              );
+            }
+          }
+        }
+      });
+
+      return {
+        bonusPct: totalBonusPct,
+        details,
+        statBonusMap,
+        statDetailsMap,
+      };
+    }
+
     function calculateMatrixData() {
       const baseSelf = {};
       const baseOpp = {};
+      const deploySkillStatBonus = {};
       const selfBonusSum = {};
       const oppPreCrownSum = {};
       const selfLines = {};
       const oppLines = {};
-
-      let hasOwl = false;
-      let owlPerStack = 0;
-      let hasThornCrown = false;
-      let convertCounterToCombo = false;
+      const deployBonus = isPetModeForCalc()
+        ? computeActiveOppDeploymentBonus()
+        : {
+            bonusPct: 0,
+            detail: null,
+            skillBonusMap: {},
+            skillDetailsMap: {},
+            skillSummaryParts: [],
+          };
+      const activePetBonus = isPetModeForCalc()
+        ? computeActiveOppPetIgnoreBonus()
+        : { bonusPct: 0, details: [], statBonusMap: {}, statDetailsMap: {} };
 
       STATS_LIST.forEach((s) => {
-        baseSelf[s.key] = clampNonNegative(appState.rows[s.key].selfSub);
-        baseOpp[s.key] = clampNonNegative(appState.rows[s.key].oppIgnore);
-        selfBonusSum[s.key] = 0;
-        oppPreCrownSum[s.key] = baseOpp[s.key];
-        selfLines[s.key] = [];
-        oppLines[s.key] = [];
-      });
-
-      const nonScaleSelfMap = { ...baseSelf };
-      appState.selfSlots.forEach((slot) => {
-        if (!slot || slot.artifactId === 'beastman_scale') return;
-        const lv = clampLv(slot.level);
-        if (slot.artifactId === 'dark_crystal') {
-          const ratePct = getCrystalRatePct(lv);
-          const tKey = slot.targetStat || 'crit';
-          nonScaleSelfMap[tKey] = clampNonNegative(nonScaleSelfMap[tKey] + clampNonNegative(slot.swordStat) * (ratePct / 100));
-        } else if (slot.artifactId === 'guardsman_armor') {
-          const ratePct = getArmorRatePct(lv);
-          const tKey = slot.targetStat || 'crit';
-          nonScaleSelfMap[tKey] = clampNonNegative(nonScaleSelfMap[tKey] + clampNonNegative(slot.shieldStat) * (ratePct / 100));
-        } else if (slot.artifactId === 'adventurer_cape') {
-          const cBonus = getAdventurerCapeBonusPct(lv);
-          nonScaleSelfMap.evade = clampNonNegative(nonScaleSelfMap.evade + cBonus);
-          nonScaleSelfMap.vampire = clampNonNegative(nonScaleSelfMap.vampire + cBonus);
-        } else if (slot.artifactId === 'wind_slash') {
-          const wBonus = getWindSlashPct(lv);
-          nonScaleSelfMap.combo = clampNonNegative(nonScaleSelfMap.combo + wBonus);
-          nonScaleSelfMap.counter = clampNonNegative(nonScaleSelfMap.counter + wBonus);
-        } else if (slot.artifactId === 'ancient_elixir') {
-          const eBonus = getAncientElixirComboBonusPct(slot.level);
-          nonScaleSelfMap.combo = clampNonNegative(nonScaleSelfMap.combo + eBonus);
+        const key = s.key;
+        baseSelf[key] = clampNonNegative(appState.rows[key].selfSub);
+        baseOpp[key] = isPetModeForCalc() ? deployBonus.bonusPct : getActiveOppIgnoreVal(key);
+        const deploySkillAdd = isPetModeForCalc()
+          ? Number(deployBonus.skillBonusMap[key] || 0)
+          : 0;
+        deploySkillStatBonus[key] = deploySkillAdd;
+        selfBonusSum[key] = 0;
+        const petStatAdd = isPetModeForCalc() ? Number(activePetBonus.statBonusMap[key] || 0) : 0;
+        oppPreCrownSum[key] =
+          baseOpp[key] +
+          deploySkillAdd +
+          (isPetModeForCalc() ? activePetBonus.bonusPct : 0) +
+          petStatAdd;
+        selfLines[key] = [];
+        oppLines[key] = [];
+        if (isPetModeForCalc() && deployBonus.detail) {
+          oppLines[key].push(deployBonus.detail);
+        }
+        if (
+          isPetModeForCalc() &&
+          deployBonus.skillDetailsMap[key] &&
+          deployBonus.skillDetailsMap[key].length > 0
+        ) {
+          deployBonus.skillDetailsMap[key].forEach((skillText) => {
+            oppLines[key].push(skillText);
+          });
+        }
+        if (isPetModeForCalc() && activePetBonus.details.length > 0) {
+          activePetBonus.details.forEach((detailText) => {
+            oppLines[key].push(`相手助戦加算 ${detailText}`);
+          });
+        }
+        if (isPetModeForCalc() && activePetBonus.statDetailsMap[key] && activePetBonus.statDetailsMap[key].length > 0) {
+          activePetBonus.statDetailsMap[key].forEach((detailText) => {
+            oppLines[key].push(`相手助戦個別無視加算 ${detailText}`);
+          });
         }
       });
 
+      let convertCounterToCombo = false;
+      let hasOwl = false;
+      let owlPerStack = 0;
+      let hasThornCrown = false;
+
+      // 獣人の鱗以外の自分神器ボーナスを先に集計し、合計サブステを算出
+      const nonScaleSelfBonus = {};
+      STATS_LIST.forEach((s) => {
+        nonScaleSelfBonus[s.key] = 0;
+      });
+      const scaleSlots = [];
+
       appState.selfSlots.forEach((slot, idx) => {
-        const eff = computeSelfArtifact(slot, slot.artifactId === 'beastman_scale' ? nonScaleSelfMap : baseSelf);
+        if (slot.artifactId === 'beastman_scale') {
+          scaleSlots.push({ slot, idx });
+          return;
+        }
+        const eff = computeSelfArtifact(slot, baseSelf);
+        if (eff.convertCounterToCombo) {
+          convertCounterToCombo = true;
+        }
         if (eff.hasOwl) {
           hasOwl = true;
           owlPerStack = Math.max(owlPerStack, eff.owlPerStack);
         }
-        if (eff.convertsCounterToCombo) {
-          convertCounterToCombo = true;
-        }
         STATS_LIST.forEach((s) => {
-          const addVal = Number.isFinite(eff.statAdd[s.key]) ? eff.statAdd[s.key] : 0;
-          if (addVal !== 0) {
-            selfBonusSum[s.key] += addVal;
-            selfLines[s.key].push(
-              `自分枠${idx + 1}(${artifactNameById(SELF_ARTIFACTS, slot.artifactId)}): ${formatSigned(addVal)}`
-            );
+          const add = Number(eff.statAdd[s.key] || 0);
+          if (add !== 0) {
+            selfBonusSum[s.key] += add;
+            nonScaleSelfBonus[s.key] += add;
+            selfLines[s.key].push(`自分スロット${idx + 1}: ${formatSigned(add)}`);
           }
         });
       });
 
-      appState.oppSlots.forEach((slot, idx) => {
-        const eff = computeOpponentArtifact(slot);
-        if (eff.hasThornCrown) {
-          hasThornCrown = true;
-        }
+      // 合計サブステ（獣人の鱗加算前）を計算して、獣人の鱗に参照させる
+      const currentTotalSubMap = {};
+      STATS_LIST.forEach((s) => {
+        currentTotalSubMap[s.key] = clampNonNegative(baseSelf[s.key] + nonScaleSelfBonus[s.key]);
+      });
+
+      scaleSlots.forEach(({ slot, idx }) => {
+        const eff = computeSelfArtifact(slot, currentTotalSubMap);
         STATS_LIST.forEach((s) => {
-          const addVal = Number.isFinite(eff.ignoreAdd[s.key]) ? eff.ignoreAdd[s.key] : 0;
-          if (addVal !== 0) {
-            oppPreCrownSum[s.key] += addVal;
-            oppLines[s.key].push(
-              `相手枠${idx + 1}(${artifactNameById(OPP_ARTIFACTS, slot.artifactId)}): ${formatSigned(addVal)}`
-            );
+          const add = Number(eff.statAdd[s.key] || 0);
+          if (add !== 0) {
+            selfBonusSum[s.key] += add;
+            currentTotalSubMap[s.key] = clampNonNegative(currentTotalSubMap[s.key] + add);
+            selfLines[s.key].push(`自分スロット${idx + 1}（獣人の鱗・合計サブステ参照）: ${formatSigned(add)}`);
           }
         });
       });
+
+      if (!isPetModeForCalc()) {
+        appState.oppSlots.forEach((slot, idx) => {
+          const eff = computeOpponentArtifact(slot);
+          if (eff.hasThornCrown) {
+            hasThornCrown = true;
+          }
+          STATS_LIST.forEach((s) => {
+            const add = Number(eff.ignoreAdd[s.key] || 0);
+            if (add !== 0) {
+              oppPreCrownSum[s.key] += add;
+              oppLines[s.key].push(`相手スロット${idx + 1}: ${formatSigned(add)}`);
+            }
+          });
+        });
+      }
 
       const totalSelf = {};
       STATS_LIST.forEach((s) => {
@@ -1897,33 +2944,41 @@
       });
 
       if (convertCounterToCombo) {
-        const convertedCounterVal = totalSelf.counter;
+        const counterVal = totalSelf.counter;
+        totalSelf.combo = clampNonNegative(totalSelf.combo + counterVal);
+        selfLines.combo.push(`古の秘薬 反撃→連撃転換: +${counterVal.toFixed(2)}%`);
+        selfLines.counter.push(`古の秘薬により連撃へ転換`);
         totalSelf.counter = 0;
-        totalSelf.combo = clampNonNegative(totalSelf.combo + convertedCounterVal);
-        selfLines.counter.push(`古の秘薬: 反撃 ${convertedCounterVal.toFixed(2)}% を連撃へ転換（0.00%）`);
-        selfLines.combo.push(`古の秘薬: 反撃から +${convertedCounterVal.toFixed(2)}% 転換`);
       }
 
       let sixIgnoreTotal = 0;
-      STATS_LIST.forEach((s) => {
-        sixIgnoreTotal += oppPreCrownSum[s.key];
-      });
-      const sixIgnoreAvg = sixIgnoreTotal / 6;
-
+      let sixIgnoreAvg = 0;
       const totalOpp = {};
-      STATS_LIST.forEach((s) => {
-        totalOpp[s.key] = hasThornCrown ? sixIgnoreAvg : oppPreCrownSum[s.key];
-      });
+
+      if (hasThornCrown) {
+        STATS_LIST.forEach((s) => {
+          sixIgnoreTotal += clampNonNegative(oppPreCrownSum[s.key]);
+        });
+        sixIgnoreAvg = sixIgnoreTotal / STATS_LIST.length;
+        STATS_LIST.forEach((s) => {
+          totalOpp[s.key] = sixIgnoreAvg;
+        });
+      } else {
+        STATS_LIST.forEach((s) => {
+          totalOpp[s.key] = clampNonNegative(oppPreCrownSum[s.key]);
+        });
+      }
 
       return {
         baseSelf,
         baseOpp,
+        deploySkillStatBonus,
         selfBonusSum,
         oppPreCrownSum,
-        selfLines,
-        oppLines,
         totalSelf,
         totalOpp,
+        selfLines,
+        oppLines,
         hasOwl,
         owlPerStack,
         hasThornCrown,
@@ -1932,16 +2987,20 @@
       };
     }
 
-    /**
-     * =====================================================================
-     * 高度版UIの生成と更新
-     * =====================================================================
-     */
+    function isPetModeForCalc() {
+      return appState.oppTarget === 'pet';
+    }
+
     function initAdvancedShell() {
       const tbody = document.getElementById('matrix-tbody');
-      tbody.innerHTML = STATS_LIST.map(
-        (s) => `
-          <tr id="matrix-row-${s.key}">
+      if (!tbody) return;
+
+      const isPet = appState.oppTarget === 'pet';
+      tbody.innerHTML = STATS_LIST.map((s) => {
+        const selfVal = clampNonNegative(appState.rows[s.key].selfSub);
+        const oppVal = getActiveOppIgnoreVal(s.key);
+        return `
+          <tr>
             <td class="stat-name-cell">${s.label}</td>
             <td>
               <input
@@ -1949,21 +3008,21 @@
                 type="number"
                 step="0.01"
                 min="0"
-                value="${appState.rows[s.key].selfSub}"
-                aria-label="${s.label}の自分のサブステ"
+                value="${selfVal}"
                 class="col-input"
+                aria-label="${s.label}の自分のサブステ"
                 oninput="onMatrixSelfInput('${s.key}', this.value)"
               />
             </td>
-            <td>
+            <td id="td-opp-${s.key}" class="${isPet ? 'hidden' : ''}">
               <input
                 id="row-opp-${s.key}"
                 type="number"
                 step="0.01"
                 min="0"
-                value="${appState.rows[s.key].oppIgnore}"
-                aria-label="${s.label}の相手の無視ステ"
+                value="${oppVal}"
                 class="col-input"
+                aria-label="${s.label}の相手の無視ステ"
                 oninput="onMatrixOppInput('${s.key}', this.value)"
               />
             </td>
@@ -1971,8 +3030,8 @@
             <td id="col5-${s.key}"></td>
             <td id="col6-${s.key}"></td>
           </tr>
-        `
-      ).join('');
+        `;
+      }).join('');
 
       buildSlotGroup({
         containerId: 'self-artifacts-grid',
@@ -1989,6 +3048,203 @@
         catalog: OPP_ARTIFACTS,
         targetOptions: OPP_IGNORE_TARGET_OPTIONS,
       });
+
+      buildOppPetFormation();
+    }
+
+    function buildOppPetFormation() {
+      const container = document.getElementById('opp-pet-formation-grid');
+      if (!container) return;
+
+      const petSlotLabels = [
+        '相手出陣ペット',
+        '相手助戦1',
+        '相手助戦2',
+        '相手助戦3',
+      ];
+
+      container.innerHTML = appState.oppPetSlots
+        .map((petSlot, idx) => {
+          const petSelectId = `opp-pet-select-${idx}`;
+          const slotLabel = petSlotLabels[idx] || `ペット枠 ${idx + 1}`;
+          registerCustomSelect(
+            petSelectId,
+            OPP_PET_OPTIONS,
+            petSlot.petId,
+            (val) => {
+              petSlot.petId = val;
+              refreshPetSlotCard(idx);
+              if (idx >= 0 && idx <= 3 && isPetModeForCalc()) {
+                renderAdvancedMode();
+              }
+            }
+          );
+
+          return `
+            <div class="pet-slot-card">
+              <div class="slot-header-bar">
+                <span class="slot-title">${slotLabel}</span>
+                <span id="opp-pet-lv-tag-${idx}" class="slot-lv-tag">Lv.${petSlot.level}</span>
+              </div>
+
+              <div class="pet-slot-controls">
+                <div class="control-col">
+                  <span class="control-label">ペット選択</span>
+                  ${buildCustomSelectHtml({
+                    id: petSelectId,
+                    ariaLabel: `${slotLabel}のペット選択`,
+                    options: OPP_PET_OPTIONS,
+                    value: petSlot.petId,
+                  })}
+                </div>
+
+                <div class="control-col">
+                  <label for="opp-pet-lv-${idx}" class="control-label">レベル (1〜160)</label>
+                  <input
+                    id="opp-pet-lv-${idx}"
+                    type="number"
+                    min="1"
+                    max="160"
+                    step="1"
+                    value="${petSlot.level}"
+                    aria-label="${slotLabel}のレベル"
+                    oninput="onOppPetLevelInput(${idx}, this.value)"
+                  />
+                </div>
+              </div>
+
+              <p id="opp-pet-summary-${idx}" class="slot-detail-text">未選択（Lv.${petSlot.level}）</p>
+            </div>
+          `;
+        })
+        .join('');
+
+      appState.oppPetSlots.forEach((_, idx) => refreshPetSlotCard(idx));
+    }
+
+    function onOppPetLevelInput(idx, rawVal) {
+      const petSlot = appState.oppPetSlots[idx];
+      if (!petSlot) return;
+
+      const inputEl = document.getElementById(`opp-pet-lv-${idx}`);
+      const parsed = parseInt(rawVal, 10);
+      const clamped = clampPetLv(rawVal);
+
+      if (inputEl && rawVal !== '' && Number.isFinite(parsed)) {
+        if (parsed < 1) {
+          inputEl.value = '1';
+        } else if (parsed > 160) {
+          inputEl.value = '160';
+        }
+      }
+
+      petSlot.level = clamped;
+      refreshPetSlotCard(idx);
+      if (idx >= 0 && idx <= 3 && isPetModeForCalc()) {
+        renderAdvancedMode();
+      }
+    }
+
+    function refreshPetSlotCard(idx) {
+      const petSlot = appState.oppPetSlots[idx];
+      if (!petSlot) return;
+
+      const lvTag = document.getElementById(`opp-pet-lv-tag-${idx}`);
+      const summaryEl = document.getElementById(`opp-pet-summary-${idx}`);
+      const foundOpt = OPP_PET_OPTIONS.find((o) => o.value === petSlot.petId);
+      const petName = foundOpt ? foundOpt.label : 'なし';
+
+      if (lvTag) {
+        lvTag.textContent = `Lv.${petSlot.level}`;
+      }
+      if (summaryEl) {
+        if (petSlot.petId === 'none') {
+          summaryEl.innerHTML = `未選択（Lv.${petSlot.level}）`;
+        } else {
+          const nameHtml =
+            foundOpt && foundOpt.colorClass ? formatPetOptionHtml(foundOpt) : petName;
+          if (idx === 0) {
+            const rankInfo = getDeploymentBonusInfo(petSlot.petId, petSlot.level);
+            const extraParts = [];
+            if (rankInfo.pct > 0) {
+              extraParts.push(`全無視 +${rankInfo.pct.toFixed(2)}% / 区切りLv.${rankInfo.reachedLv}`);
+            }
+            if (petSlot.petId === 'forest_spirit') {
+              const tier = getHighestReachedTier(FOREST_SPIRIT_SKILL_TIERS, petSlot.level);
+              extraParts.push(`全無視 +${tier.pct.toFixed(0)}%${tier.reachedLv ? `/Lv.${tier.reachedLv}` : ''}`);
+            } else if (petSlot.petId === 'yoyo') {
+              const tier = getHighestReachedTier(YOYO_SKILL_TIERS, petSlot.level);
+              extraParts.push(`吸血無視 +${tier.pct.toFixed(0)}%${tier.reachedLv ? `/Lv.${tier.reachedLv}` : ''}`);
+            } else if (petSlot.petId === 'salu') {
+              const tier = getHighestReachedTier(SALU_SKILL_TIERS, petSlot.level);
+              extraParts.push(`回避無視 +${tier.pct.toFixed(0)}%${tier.reachedLv ? `/Lv.${tier.reachedLv}` : ''}`);
+            } else if (petSlot.petId === 'ruya') {
+              const tier = getHighestReachedTier(RUYA_SKILL_TIERS, petSlot.level);
+              extraParts.push(`反撃・回避無視 +${tier.pct.toFixed(0)}%${tier.reachedLv ? `/Lv.${tier.reachedLv}` : ''}`);
+            } else if (petSlot.petId === 'frank') {
+              const tier = getHighestReachedTier(FRANK_SKILL_TIERS, petSlot.level);
+              extraParts.push(`吸血無視 +${tier.pct.toFixed(0)}%${tier.reachedLv ? `/Lv.${tier.reachedLv}` : ''}`);
+            } else if (petSlot.petId === 'petit_bahamut') {
+              const tier = getHighestReachedTier(PETIT_BAHAMUT_SKILL_TIERS, petSlot.level);
+              extraParts.push(`全無視 +${tier.pct.toFixed(0)}%${tier.reachedLv ? `/Lv.${tier.reachedLv}` : ''}`);
+            } else if (petSlot.petId === 'drarace') {
+              const tier = getHighestReachedTier(DRARACE_SKILL_TIERS, petSlot.level);
+              extraParts.push(`回避無視 +${tier.pct.toFixed(0)}%${tier.reachedLv ? `/Lv.${tier.reachedLv}` : ''}`);
+            } else if (petSlot.petId === 'barth') {
+              const tier = getHighestReachedTier(BARTH_SKILL_TIERS, petSlot.level);
+              extraParts.push(`目眩無視 +${tier.pct.toFixed(0)}%${tier.reachedLv ? `/Lv.${tier.reachedLv}` : ''}`);
+            } else if (petSlot.petId === 'sauron') {
+              const tier = getHighestReachedTier(SAURON_SKILL_TIERS, petSlot.level);
+              extraParts.push(`全無視 +${tier.pct.toFixed(0)}%${tier.reachedLv ? `/Lv.${tier.reachedLv}` : ''}`);
+            }
+            const infoText = extraParts.length > 0 ? `（${extraParts.join('・')}）` : '';
+            const rankPart = rankInfo.rankLabel ? `${rankInfo.rankLabel} ` : '';
+            summaryEl.innerHTML = `${nameHtml} <span style="color: var(--text-secondary);">/ ${rankPart}Lv.${petSlot.level}${infoText}</span>`;
+          } else if (idx >= 1 && idx <= 3) {
+            const stepPct = getPetColorStepPct(foundOpt ? foundOpt.colorClass : '');
+            const reachedCount = PET_LEVEL_THRESHOLDS.filter((th) => petSlot.level >= th).length;
+            const bonusPct = reachedCount * stepPct;
+            let extraText = '';
+            if (foundOpt && foundOpt.colorClass === 'pet-color-red') {
+              const targetKey = getRedPetIgnoreTargetKey(petSlot.petId);
+              if (targetKey) {
+                const redCount = RED_PET_ASSIST_THRESHOLDS.filter((th) => petSlot.level >= th).length;
+                const redBonus = redCount * 5;
+                extraText = ` / ${ignoreLabelByKey(targetKey)} +${redBonus.toFixed(2)}%`;
+              }
+            } else if (foundOpt && foundOpt.colorClass === 'pet-color-orange') {
+              const targetKey = getOrangePetIgnoreTargetKey(petSlot.petId);
+              if (targetKey) {
+                const orangeCount = ORANGE_PET_ASSIST_THRESHOLDS.filter((th) => petSlot.level >= th).length;
+                const orangeBonus = orangeCount * 4;
+                extraText = ` / ${ignoreLabelByKey(targetKey)} +${orangeBonus.toFixed(2)}%`;
+              }
+            } else if (foundOpt && foundOpt.colorClass === 'pet-color-yellow') {
+              const targetKey = getYellowPetIgnoreTargetKey(petSlot.petId);
+              if (targetKey) {
+                const yellowCount = YELLOW_PET_ASSIST_THRESHOLDS.filter((th) => petSlot.level >= th).length;
+                const yellowBonus = yellowCount * 3;
+                extraText = ` / ${ignoreLabelByKey(targetKey)} +${yellowBonus.toFixed(2)}%`;
+              }
+            } else if (foundOpt && foundOpt.colorClass === 'pet-color-purple') {
+              const targetKey = getPurplePetIgnoreTargetKey(petSlot.petId);
+              if (targetKey) {
+                const purpleTier = getPurplePetAssistBonusInfo(petSlot.level);
+                extraText = ` / ${ignoreLabelByKey(targetKey)} +${purpleTier.pct.toFixed(2)}%`;
+              }
+            } else if (foundOpt && foundOpt.colorClass === 'pet-color-bluecyan') {
+              const targetKey = getBluePetIgnoreTargetKey(petSlot.petId);
+              if (targetKey) {
+                const blueInfo = getBluePetAssistBonusInfo(petSlot.petId, petSlot.level);
+                extraText = ` / ${ignoreLabelByKey(targetKey)} +${blueInfo.pct.toFixed(2)}%`;
+              }
+            }
+            summaryEl.innerHTML = `${nameHtml} <span style="color: var(--text-secondary);">/ Lv.${petSlot.level}（相手助戦 +${bonusPct.toFixed(2)}%${extraText}）</span>`;
+          } else {
+            summaryEl.innerHTML = `${nameHtml} <span style="color: var(--text-secondary);">/ Lv.${petSlot.level}</span>`;
+          }
+        }
+      }
     }
 
     function buildSlotGroup({ containerId, side, slots, catalog, targetOptions }) {
@@ -2124,7 +3380,13 @@
 
       const currentSelfMap = {};
       STATS_LIST.forEach((s) => {
-        currentSelfMap[s.key] = clampNonNegative(appState.rows[s.key].selfSub);
+        let basePlusOther = clampNonNegative(appState.rows[s.key].selfSub);
+        appState.selfSlots.forEach((otherSlot, otherIdx) => {
+          if (otherIdx === idx || otherSlot.artifactId === 'beastman_scale') return;
+          const otherEff = computeSelfArtifact(otherSlot, currentSelfMap);
+          basePlusOther += Number(otherEff.statAdd[s.key] || 0);
+        });
+        currentSelfMap[s.key] = clampNonNegative(basePlusOther);
       });
 
       const eff =
@@ -2173,15 +3435,36 @@
       if (inputEl && String(rawVal) !== '' && parseFloat(rawVal) < 0) {
         inputEl.value = '0';
       }
-      appState.rows[statKey].oppIgnore = clamped;
+      setActiveOppIgnoreVal(statKey, clamped);
       renderAdvancedMode();
     }
 
     function renderAdvancedMode() {
       const data = calculateMatrixData();
+      const isPet = appState.oppTarget === 'pet';
+
+      // 相手ペット選択時は3列目（「相手の無視ステ (%)」ヘッダー・セル・入力欄）と「相手の神器」パネルを非表示にする
+      const thOppIgnore = document.getElementById('th-opp-ignore');
+      if (thOppIgnore) {
+        thOppIgnore.classList.toggle('hidden', isPet);
+      }
+
+      const oppArtifactsPanel = document.getElementById('opp-artifacts-panel');
+      if (oppArtifactsPanel) {
+        oppArtifactsPanel.classList.toggle('hidden', isPet);
+      }
+
+      const oppPetPanel = document.getElementById('opp-pet-formation-panel');
+      if (oppPetPanel) {
+        oppPetPanel.classList.toggle('hidden', !isPet);
+      }
 
       appState.selfSlots.forEach((_, idx) => refreshSlotCard('self', idx));
-      appState.oppSlots.forEach((_, idx) => refreshSlotCard('opp', idx));
+      if (!isPet) {
+        appState.oppSlots.forEach((_, idx) => refreshSlotCard('opp', idx));
+      } else {
+        appState.oppPetSlots.forEach((_, idx) => refreshPetSlotCard(idx));
+      }
 
       STATS_LIST.forEach((s) => {
         const key = s.key;
@@ -2189,7 +3472,13 @@
         const sBonus = data.selfBonusSum[key];
         const tSelf = data.totalSelf[key];
 
+        const oppCell = document.getElementById(`td-opp-${key}`);
+        if (oppCell) {
+          oppCell.classList.toggle('hidden', isPet);
+        }
+
         const bOpp = data.baseOpp[key];
+        const dSkillOpp = data.deploySkillStatBonus[key] || 0;
         const preCrownOpp = data.oppPreCrownSum[key];
         const tOpp = data.totalOpp[key];
 
@@ -2198,16 +3487,20 @@
             ? data.selfLines[key].map((line) => `<div>・${line}</div>`).join('')
             : '<div>・自分の神器加算: +0.00%</div>';
 
+        const detailHiddenClass = appState.showCalcDetails ? '' : 'hidden';
+
         document.getElementById(`col4-${key}`).innerHTML = `
           <div class="total-stat-val">${tSelf.toFixed(2)}%</div>
           <div class="calc-equation">入力 ${bSelf.toFixed(2)}% + 神器 ${sBonus.toFixed(2)}% = ${tSelf.toFixed(2)}%</div>
-          <div class="calc-lines">${selfDetailHtml}</div>
+          <div class="calc-lines ${detailHiddenClass}">${selfDetailHtml}</div>
         `;
 
         const oppDetailHtml =
           data.oppLines[key].length > 0
             ? data.oppLines[key].map((line) => `<div>・${line}</div>`).join('')
-            : '<div>・相手の神器加算: +0.00%</div>';
+            : isPet
+              ? '<div>・相手ペット加算: +0.00%</div>'
+              : '<div>・相手の神器加算: +0.00%</div>';
 
         const crownBannerHtml = data.hasThornCrown
           ? `
@@ -2217,14 +3510,17 @@
           `
           : '';
 
+        const oppAssistAndOtherVal = preCrownOpp - bOpp - dSkillOpp;
         const oppEquationText = data.hasThornCrown
           ? `6種合計 ${data.sixIgnoreTotal.toFixed(2)}% ÷ 6 = ${tOpp.toFixed(2)}%`
-          : `入力 ${bOpp.toFixed(2)}% + 神器 ${(preCrownOpp - bOpp).toFixed(2)}% = ${tOpp.toFixed(2)}%`;
+          : isPet
+            ? `相手出陣ペット ${bOpp.toFixed(2)}% + 相手出陣効果 ${dSkillOpp.toFixed(2)}% + 相手助戦 ${oppAssistAndOtherVal.toFixed(2)}% = ${tOpp.toFixed(2)}%`
+            : `入力 ${bOpp.toFixed(2)}% + 神器 ${oppAssistAndOtherVal.toFixed(2)}% = ${tOpp.toFixed(2)}%`;
 
         document.getElementById(`col5-${key}`).innerHTML = `
           <div class="total-stat-val is-ignore">${tOpp.toFixed(2)}%</div>
           <div class="calc-equation">${oppEquationText}</div>
-          <div class="calc-lines">${oppDetailHtml}</div>
+          <div class="calc-lines ${detailHiddenClass}">${oppDetailHtml}</div>
           ${crownBannerHtml}
         `;
 
@@ -2248,11 +3544,9 @@
           if (key === 'combo') {
             const h1 = calcComboHitProb(prob, 1);
             const h2 = calcComboHitProb(prob, 2);
-            const h3 = calcComboHitProb(prob, 3);
             comboHtml = `
               <div class="combo-sub-lines">
                 <div>1回目: ${formatPct(h1)} / 2回目: ${formatPct(h2)}</div>
-                <div>3回目: ${formatPct(h3)}</div>
               </div>
             `;
           }
