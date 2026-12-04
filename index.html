@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>サブステータス発生確率計算機 ver.3.0.0</title>
+  <title>サブステータス発生確率計算機 ver.4.0.0</title>
   <style>
     /* =====================================================================
        ダークモード デザイントークン（外部CDN不使用・単一ファイル完結）
@@ -424,6 +424,17 @@
 
     .opp-target-buttons {
       display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.4rem;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 0.6rem;
+      padding: 0.25rem;
+      min-width: 280px;
+    }
+
+    .detail-switch-buttons {
+      display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 0.4rem;
       background-color: var(--bg-card);
@@ -431,6 +442,44 @@
       border-radius: 0.6rem;
       padding: 0.25rem;
       min-width: 220px;
+    }
+
+    .dual-split-block {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .dual-split-part {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .dual-split-divider {
+      border-top: 1px dashed var(--border-strong);
+      padding-top: 0.55rem;
+    }
+
+    .dual-split-tag {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 0.1rem 0.42rem;
+      border-radius: 0.35rem;
+      margin-bottom: 0.22rem;
+      align-self: flex-start;
+    }
+
+    .dual-split-tag.is-body {
+      background-color: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      color: var(--accent-blue);
+    }
+
+    .dual-split-tag.is-pet {
+      background-color: rgba(255, 159, 67, 0.14);
+      border: 1px solid rgba(255, 159, 67, 0.38);
+      color: #ff9f43;
     }
 
     .opp-target-btn {
@@ -482,6 +531,191 @@
     .detail-toggle-btn.is-hidden-state {
       border-color: var(--border-subtle);
       color: var(--text-secondary);
+    }
+
+    .display-settings-open-btn {
+      min-height: 36px;
+      border: 1px solid var(--accent-cyan-border);
+      border-radius: 0.55rem;
+      padding: 0.4rem 0.9rem;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background-color: var(--accent-cyan-bg);
+      color: var(--accent-cyan);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .display-settings-open-btn:hover {
+      background-color: var(--accent-cyan);
+      color: #06101b;
+    }
+
+    /* 表示設定モーダル */
+    .settings-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(3, 6, 13, 0.78);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 300;
+    }
+
+    .settings-modal-card {
+      width: 100%;
+      max-width: 480px;
+      max-height: 88vh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      background-color: var(--bg-card);
+      border: 1px solid var(--accent-cyan-border);
+      border-radius: 1rem;
+      padding: 1.15rem 1.2rem;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.88);
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .settings-modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding-bottom: 0.65rem;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .settings-modal-title {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .settings-modal-close-btn {
+      min-height: 34px;
+      border: 1px solid var(--border-strong);
+      border-radius: 0.5rem;
+      padding: 0.3rem 0.7rem;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background-color: var(--bg-surface);
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+
+    .settings-modal-close-btn:hover {
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+    }
+
+    .settings-group-box {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 0.75rem;
+      padding: 0.8rem 0.9rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .settings-group-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .settings-group-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--accent-cyan);
+    }
+
+    .settings-bulk-actions {
+      display: inline-flex;
+      gap: 0.35rem;
+    }
+
+    .settings-bulk-btn {
+      min-height: 28px;
+      border: 1px solid var(--border-strong);
+      border-radius: 0.42rem;
+      padding: 0.2rem 0.55rem;
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background-color: var(--bg-card);
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+
+    .settings-bulk-btn:hover {
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+    }
+
+    .settings-row-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+    }
+
+    .settings-item-name {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .settings-item-sub {
+      display: block;
+      font-size: 0.71rem;
+      font-weight: 400;
+      color: var(--text-secondary);
+    }
+
+    .settings-seg-buttons {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.28rem;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 0.52rem;
+      padding: 0.2rem;
+      min-width: 148px;
+      flex-shrink: 0;
+    }
+
+    .settings-seg-btn {
+      min-height: 32px;
+      border: none;
+      border-radius: 0.4rem;
+      padding: 0.28rem 0.6rem;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background-color: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: background-color 0.14s ease, color 0.14s ease;
+    }
+
+    .settings-seg-btn:hover {
+      background-color: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .settings-seg-btn.is-active {
+      background-color: var(--accent-cyan);
+      color: #06101b;
     }
 
     /* 「全部をリセット」直下に配置する 詳細 表示/非表示 切替バー */
@@ -930,6 +1164,207 @@
       align-items: start;
     }
 
+    /* 相手ペット編成 一括レベル変更バー */
+    .pet-bulk-level-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      padding: 0.7rem 0.85rem;
+      margin-bottom: 0.9rem;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 0.75rem;
+    }
+
+    @media (min-width: 768px) {
+      .pet-bulk-level-bar {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .pet-bulk-level-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .pet-bulk-level-sub {
+      font-size: 0.71rem;
+      color: var(--text-secondary);
+    }
+
+    .pet-bulk-level-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .pet-bulk-preset-btn {
+      min-height: 34px;
+      border: 1px solid var(--border-strong);
+      border-radius: 0.48rem;
+      padding: 0.28rem 0.65rem;
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 700;
+      background-color: var(--bg-card);
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: border-color 0.14s ease, background-color 0.14s ease, color 0.14s ease;
+    }
+
+    .pet-bulk-preset-btn:hover {
+      border-color: var(--accent-cyan);
+      background-color: var(--accent-cyan-bg);
+      color: var(--accent-cyan);
+    }
+
+    .pet-bulk-custom-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .pet-bulk-custom-input {
+      width: 78px;
+      min-height: 34px !important;
+      padding: 0.25rem 0.45rem !important;
+      font-size: 0.8rem !important;
+    }
+
+    /* プリセット保存・呼び出しパネル */
+    .preset-panel-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .preset-save-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    .preset-name-input {
+      flex: 1;
+      min-width: 180px;
+      background-color: var(--bg-input);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: 0.55rem;
+      padding: 0.48rem 0.7rem;
+      min-height: 38px;
+      font-family: inherit;
+      font-size: 0.85rem;
+    }
+
+    .preset-name-input:focus {
+      outline: none;
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 0 2px rgba(89, 243, 252, 0.22);
+    }
+
+    .preset-save-btn {
+      min-height: 38px;
+      border: 1px solid var(--accent-cyan-border);
+      border-radius: 0.55rem;
+      padding: 0.45rem 0.95rem;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      background-color: var(--accent-cyan-bg);
+      color: var(--accent-cyan);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .preset-save-btn:hover {
+      background-color: var(--accent-cyan);
+      color: #06101b;
+    }
+
+    .preset-list-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.65rem;
+    }
+
+    @media (min-width: 768px) {
+      .preset-list-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .preset-item-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 0.75rem;
+      padding: 0.75rem 0.85rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.55rem;
+    }
+
+    .preset-item-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .preset-item-meta {
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      margin-top: 0.15rem;
+    }
+
+    .preset-item-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .preset-action-btn {
+      min-height: 32px;
+      border: 1px solid var(--border-strong);
+      border-radius: 0.45rem;
+      padding: 0.25rem 0.65rem;
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 700;
+      background-color: var(--bg-card);
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: border-color 0.14s ease, background-color 0.14s ease, color 0.14s ease;
+    }
+
+    .preset-action-btn:hover {
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+    }
+
+    .preset-action-btn.is-load {
+      border-color: rgba(56, 189, 248, 0.45);
+      background-color: rgba(56, 189, 248, 0.12);
+      color: var(--accent-blue);
+    }
+
+    .preset-action-btn.is-load:hover {
+      background-color: var(--accent-blue);
+      color: #050c16;
+    }
+
+    .preset-action-btn.is-delete:hover {
+      border-color: var(--warning-text);
+      background-color: rgba(255, 123, 114, 0.14);
+      color: var(--warning-text);
+    }
+
     .control-col {
       display: flex;
       flex-direction: column;
@@ -1019,8 +1454,8 @@
     <header class="panel-card">
       <div class="header-top">
         <div>
-          <p class="header-kicker">Sub-Status Probability Calculator ver.3.0.0</p>
-          <h1 class="header-title">サブステータス発生確率計算機 ver.3.0.0</h1>
+          <p class="header-kicker">Sub-Status Probability Calculator ver.4.0.0</p>
+          <h1 class="header-title">サブステータス発生確率計算機 ver.4.0.0</h1>
         </div>
         <div class="floor-pill">
           発生確率下限: <code>0.00%</code>（100%超え上限なし）
@@ -1028,7 +1463,7 @@
       </div>
 
       <p class="header-summary">
-        「簡易版」と「高度版」を切り替えられるサブステータス発生確率計算機 ver.3.0.0 です。ネイティブ &lt;select&gt; を一切使わない独自ドロップダウンと、6行×6列テーブル・自分/相手神器（Lv.1〜Lv.20）・相手ペット編成（Lv.1〜Lv.160）に対応しています。<br>
+        「簡易版」と「高度版」を切り替えられるサブステータス発生確率計算機 ver.4.0.0 です。ネイティブ &lt;select&gt; を一切使わない独自ドロップダウンと、6行×6列テーブル・自分/相手神器（Lv.1〜Lv.20）・相手ペット編成（Lv.1〜Lv.160）に対応しています。<br>
         <span class="header-warning">この確率計算機は信憑性がありません。そのためこの計算機で算出された確率を鵜吞みにはせず、参考程度にとどめてください。</span>
       </p>
 
@@ -1064,36 +1499,181 @@
         全部をリセット
       </button>
 
-      <div id="detail-switch-bar" class="detail-switch-bar" role="region" aria-label="詳細表示切替">
+      <div id="display-settings-bar" class="detail-switch-bar" role="region" aria-label="表示設定">
         <div class="opp-target-label-group">
-          <span class="opp-target-title">計算詳細の表示切替（現在: <span id="detail-status-text" style="color: var(--accent-cyan);">表示</span>）</span>
-          <span class="opp-target-desc">「入力 + 神器 = ...」などの計算式行は残したまま、その下の内訳行（・...）の表示・非表示を切り替えます。</span>
+          <span class="opp-target-title">表示設定</span>
+          <span class="opp-target-desc">表示項目の設定画面を開きます。</span>
         </div>
-
-        <div class="opp-target-buttons" role="tablist" aria-label="詳細の表示・非表示切替">
-          <button
-            id="btn-detail-show"
-            type="button"
-            role="tab"
-            aria-selected="true"
-            class="opp-target-btn is-active"
-            onclick="setCalcDetailsVisible(true)"
-          >
-            表示
-          </button>
-          <button
-            id="btn-detail-hide"
-            type="button"
-            role="tab"
-            aria-selected="false"
-            class="opp-target-btn"
-            onclick="setCalcDetailsVisible(false)"
-          >
-            非表示
-          </button>
-        </div>
+        <button
+          id="btn-open-display-settings"
+          type="button"
+          class="display-settings-open-btn"
+          onclick="openDisplaySettingsModal()"
+        >
+          表示設定
+        </button>
       </div>
     </header>
+
+    <!-- 表示設定モーダル -->
+    <div
+      id="display-settings-modal"
+      class="settings-modal-backdrop hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="settings-modal-title"
+      onclick="handleSettingsBackdropClick(event)"
+    >
+      <div class="settings-modal-card" onclick="event.stopPropagation()">
+        <div class="settings-modal-head">
+          <h2 id="settings-modal-title" class="settings-modal-title">表示設定</h2>
+          <button
+            type="button"
+            class="settings-modal-close-btn"
+            onclick="closeDisplaySettingsModal()"
+          >
+            閉じる
+          </button>
+        </div>
+
+        <p class="slot-detail-text">
+          計算式・内訳・合計列・各ステータス行（吸血〜目眩）の表示／非表示を個別に切り替えられます。
+        </p>
+
+        <div class="settings-group-box">
+          <span class="settings-group-label">計算表示項目</span>
+
+          <div class="settings-row-item">
+            <span class="settings-item-name">
+              計算式
+              <span class="settings-item-sub">「入力 + 神器 = ...」などの計算式行</span>
+            </span>
+            <div class="settings-seg-buttons" role="group" aria-label="計算式の表示切替">
+              <button
+                id="btn-eq-show"
+                type="button"
+                class="settings-seg-btn is-active"
+                onclick="setShowEquation(true)"
+              >
+                表示
+              </button>
+              <button
+                id="btn-eq-hide"
+                type="button"
+                class="settings-seg-btn"
+                onclick="setShowEquation(false)"
+              >
+                非表示
+              </button>
+            </div>
+          </div>
+
+          <div class="settings-row-item">
+            <span class="settings-item-name">
+              内訳
+              <span class="settings-item-sub">「・...」で表示される詳細リスト</span>
+            </span>
+            <div class="settings-seg-buttons" role="group" aria-label="内訳の表示切替">
+              <button
+                id="btn-detail-show"
+                type="button"
+                class="settings-seg-btn is-active"
+                onclick="setCalcDetailsVisible(true)"
+              >
+                表示
+              </button>
+              <button
+                id="btn-detail-hide"
+                type="button"
+                class="settings-seg-btn"
+                onclick="setCalcDetailsVisible(false)"
+              >
+                非表示
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-group-box">
+          <span class="settings-group-label">合計列の表示・非表示（入力欄は維持）</span>
+
+          <div class="settings-row-item">
+            <span class="settings-item-name">
+              合計サブステ列
+              <span class="settings-item-sub">テーブルの「合計サブステ (%)」列</span>
+            </span>
+            <div class="settings-seg-buttons" role="group" aria-label="合計サブステ列の表示切替">
+              <button
+                id="btn-col-self-total-show"
+                type="button"
+                class="settings-seg-btn is-active"
+                onclick="setTotalColVisible('selfTotal', true)"
+              >
+                表示
+              </button>
+              <button
+                id="btn-col-self-total-hide"
+                type="button"
+                class="settings-seg-btn"
+                onclick="setTotalColVisible('selfTotal', false)"
+              >
+                非表示
+              </button>
+            </div>
+          </div>
+
+          <div class="settings-row-item">
+            <span class="settings-item-name">
+              合計無視ステ列
+              <span class="settings-item-sub">テーブルの「合計無視ステ (%)」列</span>
+            </span>
+            <div class="settings-seg-buttons" role="group" aria-label="合計無視ステ列の表示切替">
+              <button
+                id="btn-col-opp-total-show"
+                type="button"
+                class="settings-seg-btn is-active"
+                onclick="setTotalColVisible('oppTotal', true)"
+              >
+                表示
+              </button>
+              <button
+                id="btn-col-opp-total-hide"
+                type="button"
+                class="settings-seg-btn"
+                onclick="setTotalColVisible('oppTotal', false)"
+              >
+                非表示
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-group-box">
+          <div class="settings-group-header">
+            <span class="settings-group-label">ステータス行（6行）の表示・非表示</span>
+            <div class="settings-bulk-actions">
+              <button
+                type="button"
+                class="settings-bulk-btn"
+                onclick="setAllRowsVisible(true)"
+              >
+                すべて表示
+              </button>
+              <button
+                type="button"
+                class="settings-bulk-btn"
+                onclick="setAllRowsVisible(false)"
+              >
+                すべて非表示
+              </button>
+            </div>
+          </div>
+          <div id="settings-rows-list" style="display: flex; flex-direction: column; gap: 0.45rem;">
+            <!-- JSで6行の切替ボタンを生成 -->
+          </div>
+        </div>
+      </div>
+    </div>
 
     <!-- ===================================================================== -->
     <!-- 1. 簡易版（Simple Mode）                                              -->
@@ -1180,6 +1760,38 @@
     <!-- 2. 高度版（Advanced Mode）                                            -->
     <!-- ===================================================================== -->
     <section id="section-advanced">
+      <!-- プリセット保存・呼び出し -->
+      <div class="panel-card">
+        <div class="panel-head">
+          <h2 class="panel-title">プリセット保存・呼び出し</h2>
+          <span class="panel-caption">現在の入力値・自分神器・相手神器・相手ペット編成をワンタップで保存／復元</span>
+        </div>
+
+        <div class="preset-panel-bar">
+          <div class="preset-save-row">
+            <input
+              id="preset-name-input"
+              type="text"
+              maxlength="40"
+              placeholder="プリセット名を入力（例：PvP構成A、相手ボス編成）"
+              aria-label="プリセット名"
+              class="preset-name-input"
+            />
+            <button
+              type="button"
+              class="preset-save-btn"
+              onclick="saveCurrentPreset()"
+            >
+              現在の構成を保存
+            </button>
+          </div>
+          <p id="preset-feedback-msg" class="slot-detail-text hidden"></p>
+          <div id="preset-list-container" class="preset-list-grid">
+            <!-- JSで保存済みプリセット一覧を描画 -->
+          </div>
+        </div>
+      </div>
+
       <!-- 固定6行×6列テーブル（横スクロール対応） -->
       <div class="panel-card">
         <div class="panel-head">
@@ -1194,8 +1806,8 @@
                 <th>ステータス</th>
                 <th>自分のサブステ (%)</th>
                 <th id="th-opp-ignore">相手の無視ステ (%)</th>
-                <th>合計サブステ (%)</th>
-                <th>合計無視ステ (%)</th>
+                <th id="th-self-total">合計サブステ (%)</th>
+                <th id="th-opp-total">合計無視ステ (%)</th>
                 <th>発生確率</th>
               </tr>
             </thead>
@@ -1213,7 +1825,7 @@
           </div>
 
           <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem;">
-            <div class="opp-target-buttons" role="tablist" aria-label="相手本体・相手ペット切替">
+            <div class="opp-target-buttons" role="tablist" aria-label="相手本体・相手ペット・両方表示切替">
               <button
                 id="btn-opp-body"
                 type="button"
@@ -1233,6 +1845,16 @@
                 onclick="switchOpponentTarget('pet')"
               >
                 相手ペット
+              </button>
+              <button
+                id="btn-opp-both"
+                type="button"
+                role="tab"
+                aria-selected="false"
+                class="opp-target-btn"
+                onclick="switchOpponentTarget('both')"
+              >
+                両方表示
               </button>
             </div>
           </div>
@@ -1267,6 +1889,47 @@
           <h2 class="panel-title">相手ペット編成</h2>
           <span class="panel-caption">4枠選択・レベルは1〜160を直接入力（出陣B/A/S/SS/SSSランク段階上昇・出陣スキル・助戦効果1・2反映）</span>
         </div>
+
+        <div class="pet-bulk-level-bar" role="region" aria-label="相手ペット一括レベル変更">
+          <div>
+            <div class="pet-bulk-level-label">一括レベル変更（出陣＋助戦1〜3の全4枠）</div>
+            <div class="pet-bulk-level-sub">よく使うレベルや任意の数値（1〜160）を4枠すべてにまとめて反映します。</div>
+          </div>
+          <div class="pet-bulk-level-actions">
+            <button type="button" class="pet-bulk-preset-btn" onclick="applyBulkOppPetLevel(1)">Lv.1</button>
+            <button type="button" class="pet-bulk-preset-btn" onclick="applyBulkOppPetLevel(15)">Lv.15</button>
+            <button type="button" class="pet-bulk-preset-btn" onclick="applyBulkOppPetLevel(30)">Lv.30</button>
+            <button type="button" class="pet-bulk-preset-btn" onclick="applyBulkOppPetLevel(45)">Lv.45</button>
+            <button type="button" class="pet-bulk-preset-btn" onclick="applyBulkOppPetLevel(60)">Lv.60</button>
+            <button type="button" class="pet-bulk-preset-btn" onclick="applyBulkOppPetLevel(75)">Lv.75</button>
+            <button type="button" class="pet-bulk-preset-btn" onclick="applyBulkOppPetLevel(90)">Lv.90</button>
+            <button type="button" class="pet-bulk-preset-btn" onclick="applyBulkOppPetLevel(105)">Lv.105</button>
+            <button type="button" class="pet-bulk-preset-btn" onclick="applyBulkOppPetLevel(120)">Lv.120</button>
+            <button type="button" class="pet-bulk-preset-btn" onclick="applyBulkOppPetLevel(135)">Lv.135</button>
+            <button type="button" class="pet-bulk-preset-btn" onclick="applyBulkOppPetLevel(150)">Lv.150</button>
+            <button type="button" class="pet-bulk-preset-btn" onclick="applyBulkOppPetLevel(160)">Lv.160</button>
+            <div class="pet-bulk-custom-wrap">
+              <input
+                id="opp-pet-bulk-lv-input"
+                type="number"
+                min="1"
+                max="160"
+                step="1"
+                value="160"
+                aria-label="一括適用するレベル（1〜160）"
+                class="pet-bulk-custom-input"
+              />
+              <button
+                type="button"
+                class="pet-bulk-preset-btn"
+                onclick="applyCustomBulkOppPetLevel()"
+              >
+                一括適用
+              </button>
+            </div>
+          </div>
+        </div>
+
         <div id="opp-pet-formation-grid" class="pet-formation-grid">
           <!-- JSで相手ペット4枠を生成 -->
         </div>
@@ -1372,10 +2035,6 @@
       { value: 'chibi_fire_dragon', label: 'チビ火竜', colorClass: 'pet-color-bluecyan' },
     ];
 
-    /**
-     * Bランク（青色）相手出陣ペットの区切りレベル（1〜150）ごとの上昇値テーブル
-     * 各区切りレベル到達時に該当値へ段階上昇（1レベルごとの連続上昇ではなく階段状）
-     */
     const B_RANK_DEPLOYMENT_MILESTONES = [
       { lv: 1, high: 9.68, base: 8.80 },
       { lv: 15, high: 33.88, base: 30.80 },
@@ -1390,11 +2049,6 @@
       { lv: 150, high: 251.68, base: 228.80 },
     ];
 
-    /**
-     * Aランク（紫色）相手出陣ペットの区切りレベル（1〜150）ごとの上昇値テーブル
-     * モガップ / バフェット / 鎧の君主: high
-     * 烈火のシーラ / 単眼獣 / ライリー: base
-     */
     const A_RANK_DEPLOYMENT_MILESTONES = [
       { lv: 1, high: 10.12, base: 9.20 },
       { lv: 15, high: 35.42, base: 32.20 },
@@ -1409,12 +2063,6 @@
       { lv: 150, high: 263.12, base: 239.20 },
     ];
 
-    /**
-     * Sランク（黄色系）相手出陣ペットの区切りレベル（1〜150）ごとの上昇値テーブル
-     * キシス: kisis
-     * ルイ / キラ / ネザーメイジ / ヨヨ: high
-     * 森の精霊 / マグマジロ / 宝石の守護者 / 炎の巨竜 / 黒ミミック: base
-     */
     const S_RANK_DEPLOYMENT_MILESTONES = [
       { lv: 1, kisis: 10.00, high: 10.56, base: 9.60 },
       { lv: 15, kisis: 35.00, high: 36.96, base: 33.60 },
@@ -1429,11 +2077,6 @@
       { lv: 150, kisis: 260.00, high: 274.56, base: 249.60 },
     ];
 
-    /**
-     * SSランク（オレンジ色）相手出陣ペットの区切りレベル（1〜150）ごとの上昇値テーブル
-     * 大地の神 / サルー / ルヤ / ジェームス / ホウル: high
-     * ラティ / パル / レイルズ / フランク / ペコワーム: base
-     */
     const SS_RANK_DEPLOYMENT_MILESTONES = [
       { lv: 1, high: 11.00, base: 10.00 },
       { lv: 15, high: 38.50, base: 35.00 },
@@ -1448,11 +2091,6 @@
       { lv: 150, high: 286.00, base: 260.00 },
     ];
 
-    /**
-     * SSSランク（赤色）相手出陣ペットの区切りレベル（1〜150）ごとの上昇値テーブル
-     * フレイア / カデル / プチバハムート / ドラレイス / バース / ヘイムダル / サウロン / 桜竜: high
-     * ケルート: base
-     */
     const SSS_RANK_DEPLOYMENT_MILESTONES = [
       { lv: 1, high: 11.00, base: 8.80 },
       { lv: 15, high: 38.50, base: 30.80 },
@@ -1467,18 +2105,6 @@
       { lv: 150, high: 286.00, base: 228.80 },
     ];
 
-    /**
-     * 相手出陣ペットスキル（累積ではなく、到達した最高しきい値の値に切り替わる・合計無視ステへ加算）
-     * 森の精霊：全6無視ステ（Lv.20=10%, Lv.25=17%, Lv.40=24%, Lv.50=31%, Lv.65=38%）
-     * ヨヨ：吸血無視（Lv.15=12%, Lv.25=24%, Lv.35=36%, Lv.50=48%, Lv.65=60%）
-     * サルー：回避無視（Lv.15=15%, Lv.20=30%, Lv.30=45%, Lv.45=60%, Lv.55=75%）
-     * ルヤ：反撃無視・回避無視（Lv.20=15%, Lv.25=30%, Lv.40=45%, Lv.50=60%, Lv.65=75%）
-     * フランク：吸血無視（Lv.15=15%, Lv.20=30%, Lv.30=45%, Lv.45=60%, Lv.55=75%）
-     * プチバハムート：全6無視ステ（Lv.20=10%, Lv.25=20%, Lv.40=30%, Lv.50=40%, Lv.65=50%）
-     * ドラレイス：回避無視（Lv.45=20%, Lv.55=40%, Lv.65=60%, Lv.75=80%, Lv.85=100%）
-     * バース：目眩無視（Lv.45=20%, Lv.55=40%, Lv.65=60%, Lv.75=80%, Lv.85=100%）
-     * サウロン：全6無視ステ（Lv.75=10%, Lv.80=20%, Lv.85=30%, Lv.90=40%, Lv.95=50%）
-     */
     const FOREST_SPIRIT_SKILL_TIERS = [
       { lv: 20, pct: 10 },
       { lv: 25, pct: 17 },
@@ -1564,7 +2190,6 @@
     function getDeploymentBonusInfo(petId, lv) {
       const clampedLv = clampPetLv(lv);
 
-      // Bランク（青色）出陣ペット
       const bHigh = petId === 'treant' || petId === 'blue_flame_ninja';
       const bBase =
         petId === 'huey' ||
@@ -1586,7 +2211,6 @@
         };
       }
 
-      // Aランク（紫色）出陣ペット
       const aHigh = petId === 'mogap' || petId === 'buffet' || petId === 'armor_monarch';
       const aBase =
         petId === 'blazing_sheila' || petId === 'one_eyed_beast' || petId === 'riley';
@@ -1605,7 +2229,6 @@
         };
       }
 
-      // Sランク（黄色系）出陣ペット
       const sKisis = petId === 'kisis';
       const sHigh =
         petId === 'louis_pet' ||
@@ -1634,7 +2257,6 @@
         };
       }
 
-      // SSランク（オレンジ色）出陣ペット
       const ssHigh =
         petId === 'earth_god' ||
         petId === 'salu' ||
@@ -1662,7 +2284,6 @@
         };
       }
 
-      // SSSランク（赤色）出陣ペット
       const sssHigh =
         petId === 'freya' ||
         petId === 'kadel' ||
@@ -1732,7 +2353,20 @@
     const appState = {
       mode: 'advanced',
       oppTarget: 'body',
+      showEquation: true,
       showCalcDetails: true,
+      visibleCols: {
+        selfTotal: true,
+        oppTotal: true,
+      },
+      visibleRows: {
+        vampire: true,
+        counter: true,
+        combo: true,
+        evade: true,
+        crit: true,
+        daze: true,
+      },
       simple: {
         selfSub: 0,
         oppIgnore: 0,
@@ -1765,6 +2399,326 @@
     };
 
     const customSelectStore = new Map();
+    const PRESET_STORAGE_KEY = 'substatus_calc_v3_presets_v1';
+    let presetStore = [];
+
+    function readCookieValue(name) {
+      try {
+        const prefix = `${name}=`;
+        const parts = document.cookie ? document.cookie.split(';') : [];
+        for (let i = 0; i < parts.length; i += 1) {
+          const part = parts[i].trim();
+          if (part.indexOf(prefix) === 0) {
+            return decodeURIComponent(part.slice(prefix.length));
+          }
+        }
+      } catch (err) {
+        console.warn('Cookie読み込みエラー:', err);
+      }
+      return null;
+    }
+
+    function writeCookieValue(name, value, maxAgeSeconds = 60 * 60 * 24 * 365) {
+      try {
+        const encoded = encodeURIComponent(value);
+        if (encoded.length > 3600) return false;
+        document.cookie = `${name}=${encoded}; max-age=${maxAgeSeconds}; path=/; SameSite=Lax`;
+        return true;
+      } catch (err) {
+        console.warn('Cookie書き込みエラー:', err);
+        return false;
+      }
+    }
+
+    function loadPresetsFromStorage() {
+      try {
+        if (window.localStorage) {
+          const raw = window.localStorage.getItem(PRESET_STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) {
+              return parsed;
+            }
+          }
+        }
+      } catch (err) {
+        console.warn('localStorage読み込みエラー（Cookieへフォールバック）:', err);
+      }
+
+      try {
+        const cookieRaw = readCookieValue(PRESET_STORAGE_KEY);
+        if (cookieRaw) {
+          const parsedCookie = JSON.parse(cookieRaw);
+          if (Array.isArray(parsedCookie)) {
+            return parsedCookie;
+          }
+        }
+      } catch (err) {
+        console.warn('Cookieパースエラー:', err);
+      }
+
+      return [];
+    }
+
+    function persistPresetsToStorage() {
+      try {
+        const serialized = JSON.stringify(presetStore);
+        if (window.localStorage) {
+          window.localStorage.setItem(PRESET_STORAGE_KEY, serialized);
+          return 'localStorage';
+        }
+      } catch (err) {
+        console.warn('localStorage保存エラー:', err);
+      }
+
+      try {
+        const serialized = JSON.stringify(presetStore);
+        if (writeCookieValue(PRESET_STORAGE_KEY, serialized)) {
+          return 'cookie';
+        }
+      } catch (err) {
+        console.warn('Cookie保存エラー:', err);
+      }
+
+      return 'memory';
+    }
+
+    function cloneCurrentPresetSnapshot() {
+      const clonedRows = {};
+      STATS_LIST.forEach((s) => {
+        const r = appState.rows[s.key] || {};
+        clonedRows[s.key] = {
+          selfSub: clampNonNegative(r.selfSub),
+          oppIgnore: clampNonNegative(r.oppIgnore),
+          oppBodyIgnore: clampNonNegative(r.oppBodyIgnore),
+          oppPetIgnore: clampNonNegative(r.oppPetIgnore),
+        };
+      });
+
+      return {
+        rows: clonedRows,
+        selfSlots: appState.selfSlots.map((slot) => ({
+          artifactId: slot.artifactId || 'none',
+          level: clampLv(slot.level),
+          targetStat: slot.targetStat || 'crit',
+          swordStat: clampNonNegative(slot.swordStat),
+          shieldStat: clampNonNegative(slot.shieldStat),
+          owlStack: clampNonNegative(slot.owlStack),
+        })),
+        oppSlots: appState.oppSlots.map((slot) => ({
+          artifactId: slot.artifactId || 'none',
+          level: clampLv(slot.level),
+          targetStat: slot.targetStat || 'crit',
+          swordStat: clampNonNegative(slot.swordStat),
+          shieldStat: clampNonNegative(slot.shieldStat),
+          owlStack: clampNonNegative(slot.owlStack),
+        })),
+        oppPetSlots: appState.oppPetSlots.map((petSlot) => ({
+          petId: petSlot.petId || 'none',
+          level: clampPetLv(petSlot.level),
+        })),
+      };
+    }
+
+    function setPresetFeedback(message) {
+      const el = document.getElementById('preset-feedback-msg');
+      if (!el) return;
+      if (!message) {
+        el.textContent = '';
+        el.classList.add('hidden');
+        return;
+      }
+      el.textContent = message;
+      el.classList.remove('hidden');
+    }
+
+    function saveCurrentPreset() {
+      try {
+        const nameInput = document.getElementById('preset-name-input');
+        const rawName = nameInput ? String(nameInput.value || '').trim() : '';
+        const presetName = rawName || `プリセット ${presetStore.length + 1}`;
+        const now = new Date();
+        const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+        const snapshot = cloneCurrentPresetSnapshot();
+        const activePetCount = snapshot.oppPetSlots.filter((p) => p.petId !== 'none').length;
+        const activeSelfArtCount = snapshot.selfSlots.filter((a) => a.artifactId !== 'none').length;
+        const activeOppArtCount = snapshot.oppSlots.filter((a) => a.artifactId !== 'none').length;
+
+        presetStore.unshift({
+          id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          name: presetName,
+          savedAt: timeStr,
+          meta: `保存 ${timeStr} ｜ 自分神器 ${activeSelfArtCount}枠 / 相手神器 ${activeOppArtCount}枠 / 相手ペット ${activePetCount}枠`,
+          data: snapshot,
+        });
+
+        persistPresetsToStorage();
+
+        if (nameInput) {
+          nameInput.value = '';
+        }
+        renderPresetList();
+        setPresetFeedback(`「${presetName}」を保存しました。`);
+      } catch (err) {
+        console.error('プリセット保存エラー:', err);
+        setPresetFeedback('プリセットの保存中にエラーが発生しました。');
+      }
+    }
+
+    function loadPresetById(presetId) {
+      try {
+        const found = presetStore.find((p) => p.id === presetId);
+        if (!found || !found.data) return;
+
+        closeAllCustomSelects();
+
+        STATS_LIST.forEach((s) => {
+          const savedRow = (found.data.rows && found.data.rows[s.key]) || {};
+          appState.rows[s.key] = {
+            selfSub: clampNonNegative(savedRow.selfSub),
+            oppIgnore: clampNonNegative(savedRow.oppIgnore),
+            oppBodyIgnore: clampNonNegative(savedRow.oppBodyIgnore),
+            oppPetIgnore: clampNonNegative(savedRow.oppPetIgnore),
+          };
+        });
+
+        const defaultSelfTargets = ['crit', 'evade', 'vampire'];
+        appState.selfSlots.forEach((slot, idx) => {
+          const savedSlot = (found.data.selfSlots && found.data.selfSlots[idx]) || {};
+          Object.assign(slot, {
+            artifactId: savedSlot.artifactId || 'none',
+            level: clampLv(savedSlot.level),
+            targetStat: savedSlot.targetStat || defaultSelfTargets[idx] || 'crit',
+            swordStat: clampNonNegative(savedSlot.swordStat),
+            shieldStat: clampNonNegative(savedSlot.shieldStat),
+            owlStack: clampNonNegative(savedSlot.owlStack),
+          });
+        });
+
+        const defaultOppTargets = ['crit', 'evade', 'vampire'];
+        appState.oppSlots.forEach((slot, idx) => {
+          const savedSlot = (found.data.oppSlots && found.data.oppSlots[idx]) || {};
+          Object.assign(slot, {
+            artifactId: savedSlot.artifactId || 'none',
+            level: clampLv(savedSlot.level),
+            targetStat: savedSlot.targetStat || defaultOppTargets[idx] || 'crit',
+            swordStat: clampNonNegative(savedSlot.swordStat),
+            shieldStat: clampNonNegative(savedSlot.shieldStat),
+            owlStack: clampNonNegative(savedSlot.owlStack),
+          });
+        });
+
+        appState.oppPetSlots.forEach((petSlot, idx) => {
+          const savedPet = (found.data.oppPetSlots && found.data.oppPetSlots[idx]) || {};
+          Object.assign(petSlot, {
+            petId: savedPet.petId || 'none',
+            level: clampPetLv(savedPet.level),
+          });
+        });
+
+        initAdvancedShell();
+        syncOppTargetInputs();
+        renderAdvancedMode();
+        setPresetFeedback(`「${found.name}」を呼び出しました。`);
+      } catch (err) {
+        console.error('プリセット呼び出しエラー:', err);
+        setPresetFeedback('プリセットの呼び出し中にエラーが発生しました。');
+      }
+    }
+
+    function overwritePresetById(presetId) {
+      try {
+        const idx = presetStore.findIndex((p) => p.id === presetId);
+        if (idx === -1) return;
+
+        const now = new Date();
+        const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        const snapshot = cloneCurrentPresetSnapshot();
+        const activePetCount = snapshot.oppPetSlots.filter((p) => p.petId !== 'none').length;
+        const activeSelfArtCount = snapshot.selfSlots.filter((a) => a.artifactId !== 'none').length;
+        const activeOppArtCount = snapshot.oppSlots.filter((a) => a.artifactId !== 'none').length;
+
+        presetStore[idx] = {
+          ...presetStore[idx],
+          savedAt: timeStr,
+          meta: `更新 ${timeStr} ｜ 自分神器 ${activeSelfArtCount}枠 / 相手神器 ${activeOppArtCount}枠 / 相手ペット ${activePetCount}枠`,
+          data: snapshot,
+        };
+
+        persistPresetsToStorage();
+        renderPresetList();
+        setPresetFeedback(`「${presetStore[idx].name}」を現在の構成で上書き保存しました。`);
+      } catch (err) {
+        console.error('プリセット上書きエラー:', err);
+      }
+    }
+
+    function deletePresetById(presetId) {
+      const idx = presetStore.findIndex((p) => p.id === presetId);
+      if (idx === -1) return;
+      const removedName = presetStore[idx].name;
+      presetStore.splice(idx, 1);
+      persistPresetsToStorage();
+      renderPresetList();
+      setPresetFeedback(`「${removedName}」を削除しました。`);
+    }
+
+    function escapeHtmlText(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderPresetList() {
+      const container = document.getElementById('preset-list-container');
+      if (!container) return;
+
+      if (presetStore.length === 0) {
+        container.innerHTML = `
+          <p class="slot-detail-text">保存済みのプリセットはありません。上の入力欄から現在の構成を保存できます。</p>
+        `;
+        return;
+      }
+
+      container.innerHTML = presetStore
+        .map(
+          (item) => `
+            <div class="preset-item-card">
+              <div>
+                <div class="preset-item-title">${escapeHtmlText(item.name)}</div>
+                <div class="preset-item-meta">${escapeHtmlText(item.meta)}</div>
+              </div>
+              <div class="preset-item-actions">
+                <button
+                  type="button"
+                  class="preset-action-btn is-load"
+                  onclick="loadPresetById('${item.id}')"
+                >
+                  呼び出し
+                </button>
+                <button
+                  type="button"
+                  class="preset-action-btn"
+                  onclick="overwritePresetById('${item.id}')"
+                >
+                  上書き保存
+                </button>
+                <button
+                  type="button"
+                  class="preset-action-btn is-delete"
+                  onclick="deletePresetById('${item.id}')"
+                >
+                  削除
+                </button>
+              </div>
+            </div>
+          `
+        )
+        .join('');
+    }
 
     function clampNonNegative(val) {
       const num = parseFloat(val);
@@ -1772,13 +2726,6 @@
       return num;
     }
 
-    /**
-     * 確率計算式:
-     * X = (selfSub - oppIgnore) / 100
-     * X <= 0 -> 0.00%
-     * X * 100 <= 50 -> X * 100
-     * X * 100 > 50 -> (1.055 - 1 / (3.6 * X)) * 100
-     */
     function calcProbabilityPct(selfSub, oppIgnore) {
       const self = clampNonNegative(selfSub);
       const opp = clampNonNegative(oppIgnore);
@@ -1825,7 +2772,7 @@
       const btnAdvanced = document.getElementById('btn-mode-advanced');
       const secSimple = document.getElementById('section-simple');
       const secAdvanced = document.getElementById('section-advanced');
-      const detailSwitchBar = document.getElementById('detail-switch-bar');
+      const displaySettingsBar = document.getElementById('display-settings-bar');
 
       if (btnSimple) {
         btnSimple.classList.toggle('is-active', isSimple);
@@ -1841,10 +2788,140 @@
       if (secAdvanced) {
         secAdvanced.classList.toggle('hidden', isSimple);
       }
-      if (detailSwitchBar) {
-        detailSwitchBar.classList.toggle('hidden', isSimple);
+      if (displaySettingsBar) {
+        displaySettingsBar.classList.toggle('hidden', isSimple);
+      }
+      if (isSimple) {
+        closeDisplaySettingsModal();
       }
     }
+
+    function openDisplaySettingsModal() {
+      if (appState.mode === 'simple') return;
+      syncDisplaySettingsUI();
+      const modal = document.getElementById('display-settings-modal');
+      if (modal) {
+        modal.classList.remove('hidden');
+      }
+    }
+
+    function closeDisplaySettingsModal() {
+      const modal = document.getElementById('display-settings-modal');
+      if (modal) {
+        modal.classList.add('hidden');
+      }
+    }
+
+    function handleSettingsBackdropClick(event) {
+      if (event && event.target && event.target.id === 'display-settings-modal') {
+        closeDisplaySettingsModal();
+      }
+    }
+
+    function setShowEquation(visible) {
+      appState.showEquation = Boolean(visible);
+      syncDisplaySettingsUI();
+      renderAdvancedMode();
+    }
+
+    function setCalcDetailsVisible(visible) {
+      appState.showCalcDetails = Boolean(visible);
+      syncDisplaySettingsUI();
+      renderAdvancedMode();
+    }
+
+    function setTotalColVisible(colKey, visible) {
+      if (!Object.prototype.hasOwnProperty.call(appState.visibleCols, colKey)) return;
+      appState.visibleCols[colKey] = Boolean(visible);
+      syncDisplaySettingsUI();
+      renderAdvancedMode();
+    }
+
+    function setRowVisible(statKey, visible) {
+      if (!Object.prototype.hasOwnProperty.call(appState.visibleRows, statKey)) return;
+      appState.visibleRows[statKey] = Boolean(visible);
+      syncDisplaySettingsUI();
+      renderAdvancedMode();
+    }
+
+    function setAllRowsVisible(visible) {
+      const flag = Boolean(visible);
+      STATS_LIST.forEach((s) => {
+        appState.visibleRows[s.key] = flag;
+      });
+      syncDisplaySettingsUI();
+      renderAdvancedMode();
+    }
+
+    function buildDisplaySettingsRowsUI() {
+      const container = document.getElementById('settings-rows-list');
+      if (!container) return;
+
+      container.innerHTML = STATS_LIST.map((s) => {
+        const isVis = appState.visibleRows[s.key] !== false;
+        return `
+          <div class="settings-row-item">
+            <span class="settings-item-name">${s.label}</span>
+            <div class="settings-seg-buttons" role="group" aria-label="${s.label}行の表示切替">
+              <button
+                id="btn-row-show-${s.key}"
+                type="button"
+                class="settings-seg-btn ${isVis ? 'is-active' : ''}"
+                onclick="setRowVisible('${s.key}', true)"
+              >
+                表示
+              </button>
+              <button
+                id="btn-row-hide-${s.key}"
+                type="button"
+                class="settings-seg-btn ${!isVis ? 'is-active' : ''}"
+                onclick="setRowVisible('${s.key}', false)"
+              >
+                非表示
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function syncDisplaySettingsUI() {
+      const eqShow = document.getElementById('btn-eq-show');
+      const eqHide = document.getElementById('btn-eq-hide');
+      if (eqShow) eqShow.classList.toggle('is-active', Boolean(appState.showEquation));
+      if (eqHide) eqHide.classList.toggle('is-active', !appState.showEquation);
+
+      const detShow = document.getElementById('btn-detail-show');
+      const detHide = document.getElementById('btn-detail-hide');
+      if (detShow) detShow.classList.toggle('is-active', Boolean(appState.showCalcDetails));
+      if (detHide) detHide.classList.toggle('is-active', !appState.showCalcDetails);
+
+      const selfColShow = document.getElementById('btn-col-self-total-show');
+      const selfColHide = document.getElementById('btn-col-self-total-hide');
+      const isSelfColVis = appState.visibleCols.selfTotal !== false;
+      if (selfColShow) selfColShow.classList.toggle('is-active', isSelfColVis);
+      if (selfColHide) selfColHide.classList.toggle('is-active', !isSelfColVis);
+
+      const oppColShow = document.getElementById('btn-col-opp-total-show');
+      const oppColHide = document.getElementById('btn-col-opp-total-hide');
+      const isOppColVis = appState.visibleCols.oppTotal !== false;
+      if (oppColShow) oppColShow.classList.toggle('is-active', isOppColVis);
+      if (oppColHide) oppColHide.classList.toggle('is-active', !isOppColVis);
+
+      STATS_LIST.forEach((s) => {
+        const isVis = appState.visibleRows[s.key] !== false;
+        const showBtn = document.getElementById(`btn-row-show-${s.key}`);
+        const hideBtn = document.getElementById(`btn-row-hide-${s.key}`);
+        if (showBtn) showBtn.classList.toggle('is-active', isVis);
+        if (hideBtn) hideBtn.classList.toggle('is-active', !isVis);
+      });
+    }
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        closeDisplaySettingsModal();
+      }
+    });
 
     function closeAllCustomSelects() {
       document.querySelectorAll('.custom-select.is-open').forEach((el) => {
@@ -1971,9 +3048,6 @@
       closeAllCustomSelects();
     });
 
-    /**
-     * 相手本体 / 相手ペット の切替処理
-     */
     function getActiveOppIgnoreVal(statKey) {
       const row = appState.rows[statKey];
       if (!row) return 0;
@@ -2007,67 +3081,55 @@
     }
 
     function switchOpponentTarget(target) {
-      appState.oppTarget = target === 'pet' ? 'pet' : 'body';
+      if (target === 'pet' || target === 'both') {
+        appState.oppTarget = target;
+      } else {
+        appState.oppTarget = 'body';
+      }
+      const isBody = appState.oppTarget === 'body';
       const isPet = appState.oppTarget === 'pet';
+      const isBoth = appState.oppTarget === 'both';
 
       const btnBody = document.getElementById('btn-opp-body');
       const btnPet = document.getElementById('btn-opp-pet');
+      const btnBoth = document.getElementById('btn-opp-both');
       const statusText = document.getElementById('opp-target-status-text');
 
       if (btnBody) {
-        btnBody.classList.toggle('is-active', !isPet);
-        btnBody.setAttribute('aria-selected', !isPet ? 'true' : 'false');
+        btnBody.classList.toggle('is-active', isBody);
+        btnBody.setAttribute('aria-selected', isBody ? 'true' : 'false');
       }
       if (btnPet) {
         btnPet.classList.toggle('is-active', isPet);
         btnPet.setAttribute('aria-selected', isPet ? 'true' : 'false');
       }
+      if (btnBoth) {
+        btnBoth.classList.toggle('is-active', isBoth);
+        btnBoth.setAttribute('aria-selected', isBoth ? 'true' : 'false');
+      }
       if (statusText) {
-        statusText.textContent = isPet ? '相手ペット' : '相手本体';
+        statusText.textContent = isBoth ? '両方表示' : isPet ? '相手ペット' : '相手本体';
       }
 
       syncOppTargetInputs();
       renderAdvancedMode();
     }
 
-    function toggleCalcDetails() {
-      setCalcDetailsVisible(!appState.showCalcDetails);
-    }
-
-    function setCalcDetailsVisible(visible) {
-      appState.showCalcDetails = Boolean(visible);
-      const btnShow = document.getElementById('btn-detail-show');
-      const btnHide = document.getElementById('btn-detail-hide');
-      const statusText = document.getElementById('detail-status-text');
-
-      if (btnShow) {
-        btnShow.classList.toggle('is-active', appState.showCalcDetails);
-        btnShow.setAttribute('aria-selected', appState.showCalcDetails ? 'true' : 'false');
-      }
-      if (btnHide) {
-        btnHide.classList.toggle('is-active', !appState.showCalcDetails);
-        btnHide.setAttribute('aria-selected', !appState.showCalcDetails ? 'true' : 'false');
-      }
-      if (statusText) {
-        statusText.textContent = appState.showCalcDetails ? '表示' : '非表示';
-      }
-      renderAdvancedMode();
-    }
-
-    /**
-     * すべての入力値・神器スロット・ペット編成を初期状態にリセット
-     */
     function resetAllState() {
       try {
         closeAllCustomSelects();
 
         appState.oppTarget = 'body';
+        appState.showEquation = true;
         appState.showCalcDetails = true;
+        appState.visibleCols.selfTotal = true;
+        appState.visibleCols.oppTotal = true;
+        STATS_LIST.forEach((s) => {
+          appState.visibleRows[s.key] = true;
+        });
         appState.simple.selfSub = 0;
         appState.simple.oppIgnore = 0;
         appState.simple.combo = false;
-
-        setCalcDetailsVisible(true);
 
         STATS_LIST.forEach((s) => {
           appState.rows[s.key] = {
@@ -2101,6 +3163,7 @@
 
         const btnBody = document.getElementById('btn-opp-body');
         const btnPet = document.getElementById('btn-opp-pet');
+        const btnBoth = document.getElementById('btn-opp-both');
         const statusText = document.getElementById('opp-target-status-text');
         if (btnBody) {
           btnBody.classList.add('is-active');
@@ -2110,11 +3173,17 @@
           btnPet.classList.remove('is-active');
           btnPet.setAttribute('aria-selected', 'false');
         }
+        if (btnBoth) {
+          btnBoth.classList.remove('is-active');
+          btnBoth.setAttribute('aria-selected', 'false');
+        }
         if (statusText) {
           statusText.textContent = '相手本体';
         }
 
         initAdvancedShell();
+        buildDisplaySettingsRowsUI();
+        syncDisplaySettingsUI();
         renderSimpleMode();
         renderAdvancedMode();
         switchMode(appState.mode);
@@ -2396,11 +3465,6 @@
       };
     }
 
-    /**
-     * =====================================================================
-     * 相手ペット助戦効果1（共通しきい値）＆助戦効果2（色・キャラ別）定義
-     * =====================================================================
-     */
     const PET_LEVEL_THRESHOLDS = [10, 25, 40, 55, 70, 85, 100, 115, 130, 145, 160];
     const RED_PET_ASSIST_THRESHOLDS = [35, 55, 75, 95, 115, 135, 155, 160];
     const ORANGE_PET_ASSIST_THRESHOLDS = [30, 45, 60, 75, 90, 105, 120];
@@ -2522,11 +3586,6 @@
       };
     }
 
-    /**
-     * 青色ペット助戦効果2のボーナス値・説明を返す
-     * チビ火竜：Lv.15で1%、Lv.30で3%、Lv.45以上で4%（吸血無視）
-     * その他青ペット：Lv.15/30/45の3段階到達で4%
-     */
     function getBluePetAssistBonusInfo(petId, lv) {
       if (petId === 'chibi_fire_dragon') {
         if (lv >= 45) return { pct: 4, labelText: 'Lv.45到達' };
@@ -2550,10 +3609,6 @@
       return 0;
     }
 
-    /**
-     * 相手出陣ペットによる全6種無視ステへの段階上昇ボーナスおよび出陣スキルを算出
-     * 合計無視ステ（相手出陣ペット側）に反映される
-     */
     function computeActiveOppDeploymentBonus() {
       const deploySlot = appState.oppPetSlots && appState.oppPetSlots[0];
       const allStatSkillBonus = {};
@@ -2579,7 +3634,6 @@
 
       const skillSummaryParts = [];
 
-      // 森の精霊：相手出陣選択時、全6無視ステに非累積段階上昇
       if (deploySlot.petId === 'forest_spirit') {
         const tier = getHighestReachedTier(FOREST_SPIRIT_SKILL_TIERS, lv);
         if (tier.pct > 0) {
@@ -2593,7 +3647,6 @@
         }
       }
 
-      // ヨヨ：相手出陣選択時、吸血無視に非累積段階上昇
       if (deploySlot.petId === 'yoyo') {
         const tier = getHighestReachedTier(YOYO_SKILL_TIERS, lv);
         if (tier.pct > 0) {
@@ -2605,7 +3658,6 @@
         }
       }
 
-      // サルー：相手出陣選択時、回避無視に非累積段階上昇
       if (deploySlot.petId === 'salu') {
         const tier = getHighestReachedTier(SALU_SKILL_TIERS, lv);
         if (tier.pct > 0) {
@@ -2617,7 +3669,6 @@
         }
       }
 
-      // ルヤ：相手出陣選択時、反撃無視・回避無視に非累積段階上昇
       if (deploySlot.petId === 'ruya') {
         const tier = getHighestReachedTier(RUYA_SKILL_TIERS, lv);
         if (tier.pct > 0) {
@@ -2633,7 +3684,6 @@
         }
       }
 
-      // フランク：相手出陣選択時、吸血無視に非累積段階上昇
       if (deploySlot.petId === 'frank') {
         const tier = getHighestReachedTier(FRANK_SKILL_TIERS, lv);
         if (tier.pct > 0) {
@@ -2645,7 +3695,6 @@
         }
       }
 
-      // プチバハムート：相手出陣選択時、全6無視ステに非累積段階上昇
       if (deploySlot.petId === 'petit_bahamut') {
         const tier = getHighestReachedTier(PETIT_BAHAMUT_SKILL_TIERS, lv);
         if (tier.pct > 0) {
@@ -2659,7 +3708,6 @@
         }
       }
 
-      // ドラレイス：相手出陣選択時、回避無視に非累積段階上昇
       if (deploySlot.petId === 'drarace') {
         const tier = getHighestReachedTier(DRARACE_SKILL_TIERS, lv);
         if (tier.pct > 0) {
@@ -2671,7 +3719,6 @@
         }
       }
 
-      // バース：相手出陣選択時、目眩無視に非累積段階上昇
       if (deploySlot.petId === 'barth') {
         const tier = getHighestReachedTier(BARTH_SKILL_TIERS, lv);
         if (tier.pct > 0) {
@@ -2683,7 +3730,6 @@
         }
       }
 
-      // サウロン：相手出陣選択時、全6無視ステに非累積段階上昇
       if (deploySlot.petId === 'sauron') {
         const tier = getHighestReachedTier(SAURON_SKILL_TIERS, lv);
         if (tier.pct > 0) {
@@ -2807,7 +3853,7 @@
       };
     }
 
-    function calculateMatrixData() {
+    function calculateMatrixDataForMode(usePetMode) {
       const baseSelf = {};
       const baseOpp = {};
       const deploySkillStatBonus = {};
@@ -2815,7 +3861,7 @@
       const oppPreCrownSum = {};
       const selfLines = {};
       const oppLines = {};
-      const deployBonus = isPetModeForCalc()
+      const deployBonus = usePetMode
         ? computeActiveOppDeploymentBonus()
         : {
             bonusPct: 0,
@@ -2824,32 +3870,34 @@
             skillDetailsMap: {},
             skillSummaryParts: [],
           };
-      const activePetBonus = isPetModeForCalc()
+      const activePetBonus = usePetMode
         ? computeActiveOppPetIgnoreBonus()
         : { bonusPct: 0, details: [], statBonusMap: {}, statDetailsMap: {} };
 
       STATS_LIST.forEach((s) => {
         const key = s.key;
         baseSelf[key] = clampNonNegative(appState.rows[key].selfSub);
-        baseOpp[key] = isPetModeForCalc() ? deployBonus.bonusPct : getActiveOppIgnoreVal(key);
-        const deploySkillAdd = isPetModeForCalc()
+        baseOpp[key] = usePetMode
+          ? deployBonus.bonusPct
+          : clampNonNegative(appState.rows[key].oppBodyIgnore);
+        const deploySkillAdd = usePetMode
           ? Number(deployBonus.skillBonusMap[key] || 0)
           : 0;
         deploySkillStatBonus[key] = deploySkillAdd;
         selfBonusSum[key] = 0;
-        const petStatAdd = isPetModeForCalc() ? Number(activePetBonus.statBonusMap[key] || 0) : 0;
+        const petStatAdd = usePetMode ? Number(activePetBonus.statBonusMap[key] || 0) : 0;
         oppPreCrownSum[key] =
           baseOpp[key] +
           deploySkillAdd +
-          (isPetModeForCalc() ? activePetBonus.bonusPct : 0) +
+          (usePetMode ? activePetBonus.bonusPct : 0) +
           petStatAdd;
         selfLines[key] = [];
         oppLines[key] = [];
-        if (isPetModeForCalc() && deployBonus.detail) {
+        if (usePetMode && deployBonus.detail) {
           oppLines[key].push(deployBonus.detail);
         }
         if (
-          isPetModeForCalc() &&
+          usePetMode &&
           deployBonus.skillDetailsMap[key] &&
           deployBonus.skillDetailsMap[key].length > 0
         ) {
@@ -2857,12 +3905,12 @@
             oppLines[key].push(skillText);
           });
         }
-        if (isPetModeForCalc() && activePetBonus.details.length > 0) {
+        if (usePetMode && activePetBonus.details.length > 0) {
           activePetBonus.details.forEach((detailText) => {
             oppLines[key].push(`相手助戦加算 ${detailText}`);
           });
         }
-        if (isPetModeForCalc() && activePetBonus.statDetailsMap[key] && activePetBonus.statDetailsMap[key].length > 0) {
+        if (usePetMode && activePetBonus.statDetailsMap[key] && activePetBonus.statDetailsMap[key].length > 0) {
           activePetBonus.statDetailsMap[key].forEach((detailText) => {
             oppLines[key].push(`相手助戦個別無視加算 ${detailText}`);
           });
@@ -2874,7 +3922,6 @@
       let owlPerStack = 0;
       let hasThornCrown = false;
 
-      // 獣人の鱗以外の自分神器ボーナスを先に集計し、合計サブステを算出
       const nonScaleSelfBonus = {};
       STATS_LIST.forEach((s) => {
         nonScaleSelfBonus[s.key] = 0;
@@ -2904,7 +3951,6 @@
         });
       });
 
-      // 合計サブステ（獣人の鱗加算前）を計算して、獣人の鱗に参照させる
       const currentTotalSubMap = {};
       STATS_LIST.forEach((s) => {
         currentTotalSubMap[s.key] = clampNonNegative(baseSelf[s.key] + nonScaleSelfBonus[s.key]);
@@ -2922,7 +3968,7 @@
         });
       });
 
-      if (!isPetModeForCalc()) {
+      if (!usePetMode) {
         appState.oppSlots.forEach((slot, idx) => {
           const eff = computeOpponentArtifact(slot);
           if (eff.hasThornCrown) {
@@ -2987,6 +4033,10 @@
       };
     }
 
+    function calculateMatrixData() {
+      return calculateMatrixDataForMode(isPetModeForCalc());
+    }
+
     function isPetModeForCalc() {
       return appState.oppTarget === 'pet';
     }
@@ -2996,11 +4046,14 @@
       if (!tbody) return;
 
       const isPet = appState.oppTarget === 'pet';
+      const isSelfColHidden = appState.visibleCols.selfTotal === false;
+      const isOppColHidden = appState.visibleCols.oppTotal === false;
       tbody.innerHTML = STATS_LIST.map((s) => {
         const selfVal = clampNonNegative(appState.rows[s.key].selfSub);
         const oppVal = getActiveOppIgnoreVal(s.key);
+        const isRowHidden = appState.visibleRows[s.key] === false;
         return `
-          <tr>
+          <tr id="matrix-row-${s.key}" class="${isRowHidden ? 'hidden' : ''}">
             <td class="stat-name-cell">${s.label}</td>
             <td>
               <input
@@ -3026,8 +4079,8 @@
                 oninput="onMatrixOppInput('${s.key}', this.value)"
               />
             </td>
-            <td id="col4-${s.key}"></td>
-            <td id="col5-${s.key}"></td>
+            <td id="col4-${s.key}" class="${isSelfColHidden ? 'hidden' : ''}"></td>
+            <td id="col5-${s.key}" class="${isOppColHidden ? 'hidden' : ''}"></td>
             <td id="col6-${s.key}"></td>
           </tr>
         `;
@@ -3074,7 +4127,7 @@
             (val) => {
               petSlot.petId = val;
               refreshPetSlotCard(idx);
-              if (idx >= 0 && idx <= 3 && isPetModeForCalc()) {
+              if (idx >= 0 && idx <= 3 && (appState.oppTarget === 'pet' || appState.oppTarget === 'both')) {
                 renderAdvancedMode();
               }
             }
@@ -3140,23 +4193,51 @@
 
       petSlot.level = clamped;
       refreshPetSlotCard(idx);
-      if (idx >= 0 && idx <= 3 && isPetModeForCalc()) {
+      if (idx >= 0 && idx <= 3 && (appState.oppTarget === 'pet' || appState.oppTarget === 'both')) {
         renderAdvancedMode();
       }
+    }
+
+    function applyBulkOppPetLevel(targetLv) {
+      const clamped = clampPetLv(targetLv);
+      const bulkInputEl = document.getElementById('opp-pet-bulk-lv-input');
+      if (bulkInputEl) {
+        bulkInputEl.value = String(clamped);
+      }
+
+      appState.oppPetSlots.forEach((petSlot, idx) => {
+        petSlot.level = clamped;
+        const lvInputEl = document.getElementById(`opp-pet-lv-${idx}`);
+        if (lvInputEl) {
+          lvInputEl.value = String(clamped);
+        }
+        refreshPetSlotCard(idx);
+      });
+
+      if (appState.oppTarget === 'pet' || appState.oppTarget === 'both') {
+        renderAdvancedMode();
+      }
+    }
+
+    function applyCustomBulkOppPetLevel() {
+      const bulkInputEl = document.getElementById('opp-pet-bulk-lv-input');
+      const rawVal = bulkInputEl ? bulkInputEl.value : 1;
+      applyBulkOppPetLevel(rawVal);
     }
 
     function refreshPetSlotCard(idx) {
       const petSlot = appState.oppPetSlots[idx];
       if (!petSlot) return;
 
-      const lvTag = document.getElementById(`opp-pet-lv-tag-${idx}`);
-      const summaryEl = document.getElementById(`opp-pet-summary-${idx}`);
+      const lvTagEl = document.getElementById(`opp-pet-lv-tag-${idx}`);
+      if (lvTagEl) {
+        lvTagEl.textContent = `Lv.${petSlot.level}`;
+      }
+
       const foundOpt = OPP_PET_OPTIONS.find((o) => o.value === petSlot.petId);
       const petName = foundOpt ? foundOpt.label : 'なし';
+      const summaryEl = document.getElementById(`opp-pet-summary-${idx}`);
 
-      if (lvTag) {
-        lvTag.textContent = `Lv.${petSlot.level}`;
-      }
       if (summaryEl) {
         if (petSlot.petId === 'none') {
           summaryEl.innerHTML = `未選択（Lv.${petSlot.level}）`;
@@ -3393,168 +4474,240 @@
         side === 'self'
           ? computeSelfArtifact(slot, currentSelfMap)
           : computeOpponentArtifact(slot);
-      document.getElementById(`${side}-slot-badge-${idx}`).textContent = eff.badgeText;
-      document.getElementById(`${side}-slot-desc-${idx}`).textContent = eff.summaryText;
+
+      const badgeEl = document.getElementById(`${side}-slot-badge-${idx}`);
+      const descEl = document.getElementById(`${side}-slot-desc-${idx}`);
+      if (badgeEl) badgeEl.textContent = eff.badgeText;
+      if (descEl) descEl.textContent = eff.summaryText;
     }
 
-    function onSlotGearInput(side, idx, kind, rawVal) {
+    function onSlotGearInput(side, idx, gearType, rawVal) {
       const slots = side === 'self' ? appState.selfSlots : appState.oppSlots;
       const slot = slots[idx];
       if (!slot) return;
-
-      const inputId = `${side}-${kind}-input-${idx}`;
-      const inputEl = document.getElementById(inputId);
-      const clamped = clampNonNegative(rawVal);
-
-      if (inputEl && String(rawVal) !== '' && parseFloat(rawVal) < 0) {
-        inputEl.value = '0';
-      }
-
-      if (kind === 'sword') {
-        slot.swordStat = clamped;
-      } else if (kind === 'shield') {
-        slot.shieldStat = clamped;
+      const val = clampNonNegative(rawVal);
+      if (gearType === 'sword') {
+        slot.swordStat = val;
+      } else {
+        slot.shieldStat = val;
       }
       refreshSlotCard(side, idx);
       renderAdvancedMode();
     }
 
     function onMatrixSelfInput(statKey, rawVal) {
-      const inputEl = document.getElementById(`row-self-${statKey}`);
-      const clamped = clampNonNegative(rawVal);
-      if (inputEl && String(rawVal) !== '' && parseFloat(rawVal) < 0) {
-        inputEl.value = '0';
-      }
-      appState.rows[statKey].selfSub = clamped;
+      if (!appState.rows[statKey]) return;
+      appState.rows[statKey].selfSub = clampNonNegative(rawVal);
       renderAdvancedMode();
     }
 
     function onMatrixOppInput(statKey, rawVal) {
-      const inputEl = document.getElementById(`row-opp-${statKey}`);
-      const clamped = clampNonNegative(rawVal);
-      if (inputEl && String(rawVal) !== '' && parseFloat(rawVal) < 0) {
-        inputEl.value = '0';
-      }
-      setActiveOppIgnoreVal(statKey, clamped);
+      if (!appState.rows[statKey]) return;
+      setActiveOppIgnoreVal(statKey, rawVal);
       renderAdvancedMode();
     }
 
-    function renderAdvancedMode() {
-      const data = calculateMatrixData();
-      const isPet = appState.oppTarget === 'pet';
+    function renderOppIgnoreSectionHtml(data, key, isPetRow, detailHiddenClass) {
+      const bOpp = data.baseOpp[key];
+      const dSkillOpp = data.deploySkillStatBonus[key] || 0;
+      const preCrownOpp = data.oppPreCrownSum[key];
+      const tOpp = data.totalOpp[key];
+      const eqHiddenClass = appState.showEquation ? '' : 'hidden';
 
-      // 相手ペット選択時は3列目（「相手の無視ステ (%)」ヘッダー・セル・入力欄）と「相手の神器」パネルを非表示にする
+      const oppDetailHtml =
+        data.oppLines[key].length > 0
+          ? data.oppLines[key].map((line) => `<div>・${line}</div>`).join('')
+          : isPetRow
+            ? '<div>・相手ペット加算: +0.00%</div>'
+            : '<div>・相手の神器加算: +0.00%</div>';
+
+      const crownBannerHtml = data.hasThornCrown
+        ? `
+          <div class="crown-avg-banner">
+            茨の冠 均等配当: 6種合計 ${data.sixIgnoreTotal.toFixed(2)}% ÷ 6 = ${data.sixIgnoreAvg.toFixed(2)}%
+          </div>
+        `
+        : '';
+
+      const oppAssistAndOtherVal = preCrownOpp - bOpp - dSkillOpp;
+      const oppEquationText = data.hasThornCrown
+        ? `6種合計 ${data.sixIgnoreTotal.toFixed(2)}% ÷ 6 = ${tOpp.toFixed(2)}%`
+        : isPetRow
+          ? `相手出陣ペット ${bOpp.toFixed(2)}% + 相手出陣効果 ${dSkillOpp.toFixed(2)}% + 相手助戦 ${oppAssistAndOtherVal.toFixed(2)}% = ${tOpp.toFixed(2)}%`
+          : `入力 ${bOpp.toFixed(2)}% + 神器 ${oppAssistAndOtherVal.toFixed(2)}% = ${tOpp.toFixed(2)}%`;
+
+      return `
+        <div class="total-stat-val is-ignore">${tOpp.toFixed(2)}%</div>
+        <div class="calc-equation ${eqHiddenClass}">${oppEquationText}</div>
+        <div class="calc-lines ${detailHiddenClass}">${oppDetailHtml}</div>
+        ${crownBannerHtml}
+      `;
+    }
+
+    function renderProbSectionHtml(data, key) {
+      const tSelf = data.totalSelf[key];
+      const tOpp = data.totalOpp[key];
+
+      if (key === 'vampire' && data.hasOwl) {
+        const stackRows = [0, 1, 2, 3, 4, 5]
+          .map((stk) => {
+            const subWithOwl = clampNonNegative(tSelf + data.owlPerStack * stk);
+            const prob = calcProbabilityPct(subWithOwl, tOpp);
+            return `<div>${stk}スタック (${subWithOwl.toFixed(2)}%): <span>${formatPct(prob)}</span></div>`;
+          })
+          .join('');
+
+        return `
+          <div class="prob-primary">梟の彫刻 0〜5スタック</div>
+          <div class="owl-stack-list">${stackRows}</div>
+        `;
+      }
+
+      const prob = calcProbabilityPct(tSelf, tOpp);
+      let comboHtml = '';
+      if (key === 'combo') {
+        const h1 = calcComboHitProb(prob, 1);
+        const h2 = calcComboHitProb(prob, 2);
+        comboHtml = `
+          <div class="combo-sub-lines">
+            <div>1回目: ${formatPct(h1)} / 2回目: ${formatPct(h2)}</div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="prob-primary">${formatPct(prob)}</div>
+        ${comboHtml}
+      `;
+    }
+
+    function renderAdvancedMode() {
+      const isPetOnly = appState.oppTarget === 'pet';
+      const isBoth = appState.oppTarget === 'both';
+      const showOppBodyPanels = !isPetOnly;
+      const showOppPetPanels = isPetOnly || isBoth;
+      const isSelfColHidden = appState.visibleCols.selfTotal === false;
+      const isOppColHidden = appState.visibleCols.oppTotal === false;
+
+      const bodyData = calculateMatrixDataForMode(false);
+      const petData = calculateMatrixDataForMode(true);
+      const primaryData = isPetOnly ? petData : bodyData;
+
       const thOppIgnore = document.getElementById('th-opp-ignore');
       if (thOppIgnore) {
-        thOppIgnore.classList.toggle('hidden', isPet);
+        thOppIgnore.classList.toggle('hidden', isPetOnly);
+      }
+
+      const thSelfTotal = document.getElementById('th-self-total');
+      if (thSelfTotal) {
+        thSelfTotal.classList.toggle('hidden', isSelfColHidden);
+      }
+
+      const thOppTotal = document.getElementById('th-opp-total');
+      if (thOppTotal) {
+        thOppTotal.classList.toggle('hidden', isOppColHidden);
       }
 
       const oppArtifactsPanel = document.getElementById('opp-artifacts-panel');
       if (oppArtifactsPanel) {
-        oppArtifactsPanel.classList.toggle('hidden', isPet);
+        oppArtifactsPanel.classList.toggle('hidden', !showOppBodyPanels);
       }
 
       const oppPetPanel = document.getElementById('opp-pet-formation-panel');
       if (oppPetPanel) {
-        oppPetPanel.classList.toggle('hidden', !isPet);
+        oppPetPanel.classList.toggle('hidden', !showOppPetPanels);
       }
 
       appState.selfSlots.forEach((_, idx) => refreshSlotCard('self', idx));
-      if (!isPet) {
+      if (showOppBodyPanels) {
         appState.oppSlots.forEach((_, idx) => refreshSlotCard('opp', idx));
-      } else {
+      }
+      if (showOppPetPanels) {
         appState.oppPetSlots.forEach((_, idx) => refreshPetSlotCard(idx));
       }
 
+      const detailHiddenClass = appState.showCalcDetails ? '' : 'hidden';
+      const eqHiddenClass = appState.showEquation ? '' : 'hidden';
+
       STATS_LIST.forEach((s) => {
         const key = s.key;
-        const bSelf = data.baseSelf[key];
-        const sBonus = data.selfBonusSum[key];
-        const tSelf = data.totalSelf[key];
+        const rowEl = document.getElementById(`matrix-row-${key}`);
+        if (rowEl) {
+          rowEl.classList.toggle('hidden', appState.visibleRows[key] === false);
+        }
+
+        const bSelf = primaryData.baseSelf[key];
+        const sBonus = primaryData.selfBonusSum[key];
+        const tSelf = primaryData.totalSelf[key];
 
         const oppCell = document.getElementById(`td-opp-${key}`);
         if (oppCell) {
-          oppCell.classList.toggle('hidden', isPet);
+          oppCell.classList.toggle('hidden', isPetOnly);
         }
 
-        const bOpp = data.baseOpp[key];
-        const dSkillOpp = data.deploySkillStatBonus[key] || 0;
-        const preCrownOpp = data.oppPreCrownSum[key];
-        const tOpp = data.totalOpp[key];
+        const col4El = document.getElementById(`col4-${key}`);
+        const col5El = document.getElementById(`col5-${key}`);
+        const col6El = document.getElementById(`col6-${key}`);
+
+        if (col4El) col4El.classList.toggle('hidden', isSelfColHidden);
+        if (col5El) col5El.classList.toggle('hidden', isOppColHidden);
 
         const selfDetailHtml =
-          data.selfLines[key].length > 0
-            ? data.selfLines[key].map((line) => `<div>・${line}</div>`).join('')
+          primaryData.selfLines[key].length > 0
+            ? primaryData.selfLines[key].map((line) => `<div>・${line}</div>`).join('')
             : '<div>・自分の神器加算: +0.00%</div>';
 
-        const detailHiddenClass = appState.showCalcDetails ? '' : 'hidden';
-
-        document.getElementById(`col4-${key}`).innerHTML = `
-          <div class="total-stat-val">${tSelf.toFixed(2)}%</div>
-          <div class="calc-equation">入力 ${bSelf.toFixed(2)}% + 神器 ${sBonus.toFixed(2)}% = ${tSelf.toFixed(2)}%</div>
-          <div class="calc-lines ${detailHiddenClass}">${selfDetailHtml}</div>
-        `;
-
-        const oppDetailHtml =
-          data.oppLines[key].length > 0
-            ? data.oppLines[key].map((line) => `<div>・${line}</div>`).join('')
-            : isPet
-              ? '<div>・相手ペット加算: +0.00%</div>'
-              : '<div>・相手の神器加算: +0.00%</div>';
-
-        const crownBannerHtml = data.hasThornCrown
-          ? `
-            <div class="crown-avg-banner">
-              茨の冠 均等配当: 6種合計 ${data.sixIgnoreTotal.toFixed(2)}% ÷ 6 = ${data.sixIgnoreAvg.toFixed(2)}%
-            </div>
-          `
-          : '';
-
-        const oppAssistAndOtherVal = preCrownOpp - bOpp - dSkillOpp;
-        const oppEquationText = data.hasThornCrown
-          ? `6種合計 ${data.sixIgnoreTotal.toFixed(2)}% ÷ 6 = ${tOpp.toFixed(2)}%`
-          : isPet
-            ? `相手出陣ペット ${bOpp.toFixed(2)}% + 相手出陣効果 ${dSkillOpp.toFixed(2)}% + 相手助戦 ${oppAssistAndOtherVal.toFixed(2)}% = ${tOpp.toFixed(2)}%`
-            : `入力 ${bOpp.toFixed(2)}% + 神器 ${oppAssistAndOtherVal.toFixed(2)}% = ${tOpp.toFixed(2)}%`;
-
-        document.getElementById(`col5-${key}`).innerHTML = `
-          <div class="total-stat-val is-ignore">${tOpp.toFixed(2)}%</div>
-          <div class="calc-equation">${oppEquationText}</div>
-          <div class="calc-lines ${detailHiddenClass}">${oppDetailHtml}</div>
-          ${crownBannerHtml}
-        `;
-
-        const col6 = document.getElementById(`col6-${key}`);
-        if (key === 'vampire' && data.hasOwl) {
-          const stackRows = [0, 1, 2, 3, 4, 5]
-            .map((stk) => {
-              const subWithOwl = clampNonNegative(tSelf + data.owlPerStack * stk);
-              const prob = calcProbabilityPct(subWithOwl, tOpp);
-              return `<div>${stk}スタック (${subWithOwl.toFixed(2)}%): <span>${formatPct(prob)}</span></div>`;
-            })
-            .join('');
-
-          col6.innerHTML = `
-            <div class="prob-primary">梟の彫刻 0〜5スタック</div>
-            <div class="owl-stack-list">${stackRows}</div>
+        if (col4El) {
+          col4El.innerHTML = `
+            <div class="total-stat-val">${tSelf.toFixed(2)}%</div>
+            <div class="calc-equation ${eqHiddenClass}">入力 ${bSelf.toFixed(2)}% + 神器 ${sBonus.toFixed(2)}% = ${tSelf.toFixed(2)}%</div>
+            <div class="calc-lines ${detailHiddenClass}">${selfDetailHtml}</div>
           `;
-        } else {
-          const prob = calcProbabilityPct(tSelf, tOpp);
-          let comboHtml = '';
-          if (key === 'combo') {
-            const h1 = calcComboHitProb(prob, 1);
-            const h2 = calcComboHitProb(prob, 2);
-            comboHtml = `
-              <div class="combo-sub-lines">
-                <div>1回目: ${formatPct(h1)} / 2回目: ${formatPct(h2)}</div>
+        }
+
+        if (isBoth) {
+          if (col5El) {
+            col5El.innerHTML = `
+              <div class="dual-split-block">
+                <div class="dual-split-part">
+                  <span class="dual-split-tag is-body">相手本体</span>
+                  ${renderOppIgnoreSectionHtml(bodyData, key, false, detailHiddenClass)}
+                </div>
+                <div class="dual-split-part dual-split-divider">
+                  <span class="dual-split-tag is-pet">相手ペット</span>
+                  ${renderOppIgnoreSectionHtml(petData, key, true, detailHiddenClass)}
+                </div>
               </div>
             `;
           }
 
-          col6.innerHTML = `
-            <div class="prob-primary">${formatPct(prob)}</div>
-            ${comboHtml}
-          `;
+          if (col6El) {
+            col6El.innerHTML = `
+              <div class="dual-split-block">
+                <div class="dual-split-part">
+                  <span class="dual-split-tag is-body">相手本体</span>
+                  ${renderProbSectionHtml(bodyData, key)}
+                </div>
+                <div class="dual-split-part dual-split-divider">
+                  <span class="dual-split-tag is-pet">相手ペット</span>
+                  ${renderProbSectionHtml(petData, key)}
+                </div>
+              </div>
+            `;
+          }
+        } else {
+          if (col5El) {
+            col5El.innerHTML = renderOppIgnoreSectionHtml(
+              primaryData,
+              key,
+              isPetOnly,
+              detailHiddenClass
+            );
+          }
+
+          if (col6El) {
+            col6El.innerHTML = renderProbSectionHtml(primaryData, key);
+          }
         }
       });
     }
@@ -3566,7 +4719,11 @@
      */
     window.addEventListener('DOMContentLoaded', () => {
       try {
+        presetStore = loadPresetsFromStorage();
         initAdvancedShell();
+        buildDisplaySettingsRowsUI();
+        syncDisplaySettingsUI();
+        renderPresetList();
         renderSimpleMode();
         renderAdvancedMode();
         switchMode(appState.mode);
